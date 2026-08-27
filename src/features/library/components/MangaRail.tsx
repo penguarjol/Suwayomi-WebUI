@@ -7,10 +7,7 @@
  */
 
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { GET_MANGAS_BASE } from '@/lib/graphql/queries/MangaQuery.ts';
 import { GetMangasBaseQuery, GetMangasBaseQueryVariables } from '@/lib/graphql/generated/graphql.ts';
@@ -18,7 +15,29 @@ import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useApprovedSourceIds } from '@/features/library/services/useApprovedSources.ts';
 import { DiscoverMangaRank } from '@/features/discover/Discover.ts';
-import { CoverImage } from '@/features/discover/components/CoverImage.tsx';
+import { Rail } from '@/features/catalog/components/Rail.tsx';
+import { EntityCard } from '@/features/catalog/components/EntityCard.tsx';
+
+const RankBadge = ({ label }: { label: string }) => (
+    <Box
+        component="span"
+        sx={{
+            position: 'absolute',
+            top: 6,
+            left: 6,
+            px: 0.75,
+            py: 0.25,
+            borderRadius: 1,
+            fontSize: '0.7rem',
+            fontWeight: 800,
+            lineHeight: 1.2,
+            color: '#fff',
+            backgroundColor: 'rgba(0,0,0,0.68)',
+        }}
+    >
+        {label}
+    </Box>
+);
 
 /** A horizontal "shelf" of manga covers, hydrated from a list of ids. Self-hides when empty. */
 export const MangaRail = ({
@@ -103,85 +122,22 @@ export const MangaRail = ({
     if (mangas.length === 0) return (fallback as JSX.Element) ?? null;
 
     return (
-        <Box sx={{ mb: 3 }}>
-            {(title || icon) && (
-                <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1, px: 0.5 }}>
-                    {icon}
-                    {title && (
-                        <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                            {title}
-                        </Typography>
-                    )}
-                </Stack>
-            )}
-            <Stack
-                sx={{
-                    flexDirection: 'row',
-                    gap: 1.5,
-                    overflowX: 'auto',
-                    pb: 1,
-                    px: 0.5,
-                    scrollbarWidth: 'thin',
-                    WebkitOverflowScrolling: 'touch',
-                }}
-            >
-                {mangas.map((manga) => {
-                    const rank = ranks.get(manga.id);
-                    const badge = rankBadge(rank);
-                    const caption = rankCaption(rank);
+        <Rail title={title} icon={icon}>
+            {mangas.map((manga) => {
+                const rank = ranks.get(manga.id);
+                const badge = rankBadge(rank);
 
-                    return (
-                        <Box
-                            key={manga.id}
-                            component={Link}
-                            to={AppRoutes.manga.path(manga.id)}
-                            sx={{ textDecoration: 'none', color: 'inherit', flex: '0 0 auto', width: 120 }}
-                        >
-                            <Box sx={{ position: 'relative' }}>
-                                <CoverImage src={Mangas.getThumbnailUrl(manga)} title={manga.title} />
-                                {badge && (
-                                    <Box
-                                        component="span"
-                                        sx={{
-                                            position: 'absolute',
-                                            top: 6,
-                                            left: 6,
-                                            px: 0.75,
-                                            py: 0.25,
-                                            borderRadius: 1,
-                                            fontSize: '0.7rem',
-                                            fontWeight: 800,
-                                            lineHeight: 1.2,
-                                            color: '#fff',
-                                            backgroundColor: 'rgba(0,0,0,0.68)',
-                                        }}
-                                    >
-                                        {badge}
-                                    </Box>
-                                )}
-                            </Box>
-                            <Typography
-                                variant="caption"
-                                sx={{
-                                    mt: 0.5,
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: 2,
-                                    WebkitBoxOrient: 'vertical',
-                                    overflow: 'hidden',
-                                    fontWeight: 600,
-                                }}
-                            >
-                                {manga.title}
-                            </Typography>
-                            {caption && (
-                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} noWrap>
-                                    {caption}
-                                </Typography>
-                            )}
-                        </Box>
-                    );
-                })}
-            </Stack>
-        </Box>
+                return (
+                    <EntityCard
+                        key={manga.id}
+                        title={manga.title}
+                        to={AppRoutes.manga.path(manga.id)}
+                        coverUrl={Mangas.getThumbnailUrl(manga)}
+                        meta={rankCaption(rank)}
+                        overlay={badge ? <RankBadge label={badge} /> : undefined}
+                    />
+                );
+            })}
+        </Rail>
     );
 };

@@ -9,6 +9,14 @@
 import gql from 'graphql-tag';
 import { supabase } from '@/lib/SupabaseClient.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
+import {
+    type ProgressEntry,
+    type ProgressPosition,
+    type ProgressRef,
+    engineProgressRef,
+    progressRowToEntry,
+    toProgressWrite,
+} from '@/features/catalog/ContentProgress.ts';
 
 /**
  * Per-user reading progress (multi-tenancy, ADR-0005). The engine's
@@ -17,7 +25,16 @@ import { requestManager } from '@/lib/requests/RequestManager.ts';
  * the Apollo cache after each fetch so every consumer (chapter list + reader
  * resume) shows THIS user's progress without per-component changes, and the
  * reader writes progress back to Supabase as the user reads.
+ *
+ * Progress is keyed by catalog ref rather than engine integer ids, so a book
+ * and a manga chapter share one table and one code path. The engine helpers
+ * below are thin wrappers that build an engine ref.
  */
+
+/** Columns to request when the generalized catalog-ref columns are available. */
+const REF_COLUMNS =
+    'content_type, source_kind, work_external_id, chapter_external_id, manga_id, chapter_id, last_page_read, is_read, locator, updated_at';
+const LEGACY_COLUMNS = 'manga_id, chapter_id, last_page_read, is_read, updated_at';
 
 const PROGRESS_FRAGMENT = gql`
     fragment NexusUserProgress on ChapterType {
@@ -38,6 +55,24 @@ function overlayChapter(chapterId: number, isRead: boolean, lastPageRead: number
 }
 
 /**
+ * Reads progress rows, degrading to the pre-migration column set so a WebUI
+ * deploy that lands before the migration keeps working rather than erroring.
+ */
+async function selectProgress(
+    build: (columns: string) => PromiseLike<{ data: unknown[] | null; error: unknown }>,
+): Promise<ProgressEntry[]> {
+    let result = await build(REF_COLUMNS);
+    if (result.error) {
+        result = await build(LEGACY_COLUMNS);
+    }
+    if (result.error) {
+        throw new Error(`user_chapter_progress read failed: ${JSON.stringify(result.error)}`);
+    }
+
+    return (result.data ?? []).map((row) => progressRowToEntry(row as never)).filter((e): e is ProgressEntry => !!e);
+}
+
+/**
  * Load this user's progress for the given chapters and overlay it onto the
  * Apollo cache. Chapters with no per-user row are set unread (per-user
  * isolation: another user's read state must not leak in).
@@ -45,22 +80,14 @@ function overlayChapter(chapterId: number, isRead: boolean, lastPageRead: number
 export async function applyUserProgress(chapterIds: number[]): Promise<void> {
     if (!chapterIds.length) return;
     try {
-        const { data, error } = await supabase
-            .from('user_chapter_progress')
-            .select('chapter_id, last_page_read, is_read')
-            .in('chapter_id', chapterIds);
-        if (error) throw error;
+        const entries = await selectProgress((columns) =>
+            supabase.from('user_chapter_progress').select(columns).in('chapter_id', chapterIds),
+        );
 
-        const byId = new Map<number, { isRead: boolean; lastPageRead: number }>();
-        for (const row of data ?? []) {
-            byId.set(Number(row.chapter_id), {
-                isRead: !!row.is_read,
-                lastPageRead: Number(row.last_page_read ?? 0),
-            });
-        }
+        const byId = new Map(entries.map((entry) => [Number(entry.chapterExternalId), entry]));
         for (const id of chapterIds) {
-            const p = byId.get(id);
-            overlayChapter(id, p?.isRead ?? false, p?.lastPageRead ?? 0);
+            const progress = byId.get(id);
+            overlayChapter(id, progress?.isRead ?? false, progress?.lastPageRead ?? 0);
         }
     } catch {
         // Engine values remain if Supabase is unreachable; reading still works.
@@ -73,24 +100,16 @@ export async function applyUserProgress(chapterIds: number[]): Promise<void> {
  */
 export async function getInProgressMangaIds(limit = 12): Promise<number[]> {
     try {
-        const { data, error } = await supabase
-            .from('user_chapter_progress')
-            .select('manga_id, updated_at')
-            .order('updated_at', { ascending: false })
-            .limit(60);
-        if (error) throw error;
+        const entries = await selectProgress((columns) =>
+            supabase.from('user_chapter_progress').select(columns).order('updated_at', { ascending: false }).limit(60),
+        );
 
-        const seen = new Set<number>();
-        const ids: number[] = [];
-        for (const row of data ?? []) {
-            const id = Number(row.manga_id);
-            if (!seen.has(id)) {
-                seen.add(id);
-                ids.push(id);
-            }
-            if (ids.length >= limit) break;
-        }
-        return ids;
+        // Engine-only: the caller resolves these against engine manga nodes.
+        const engineIds = entries
+            .filter((entry) => entry.ref.sourceKind === 'engine')
+            .map((entry) => entry.ref.externalId);
+
+        return [...new Set(engineIds)].slice(0, limit).map(Number);
     } catch {
         return [];
     }
@@ -114,7 +133,34 @@ export async function clearUserHistory(): Promise<boolean> {
     }
 }
 
-/** Persist this user's progress for a chapter and overlay it immediately. */
+/**
+ * Persist progress for any content type. Falls back to the engine-only
+ * `set_chapter_progress` RPC when `set_content_progress` is not present yet, so
+ * a WebUI deploy ahead of the migration still records progress.
+ */
+export async function writeContentProgress(ref: ProgressRef, position: ProgressPosition): Promise<void> {
+    const { error } = await supabase.rpc('set_content_progress', toProgressWrite(ref, position));
+
+    if (error && ref.sourceKind === 'engine') {
+        await supabase.rpc('set_chapter_progress', {
+            p_manga_id: Number(ref.workExternalId),
+            p_chapter_id: Number(ref.chapterExternalId),
+            p_chapter_index: ref.chapterIndex,
+            p_last_page_read: position.page ?? 0,
+            p_is_read: position.isRead,
+        });
+    } else if (error) {
+        throw error;
+    }
+
+    // A completed chapter counts toward the daily reading streak. Fire-and-
+    // forget — the streak is a retention nicety, never blocks progress.
+    if (position.isRead) {
+        supabase.rpc('touch_reading_streak').then(undefined, () => {});
+    }
+}
+
+/** Persist this user's progress for an engine chapter and overlay it immediately. */
 export async function writeUserProgress(
     mangaId: number,
     chapterId: number,
@@ -124,18 +170,10 @@ export async function writeUserProgress(
 ): Promise<void> {
     overlayChapter(chapterId, isRead, lastPageRead); // optimistic
     try {
-        await supabase.rpc('set_chapter_progress', {
-            p_manga_id: mangaId,
-            p_chapter_id: chapterId,
-            p_chapter_index: sourceOrder,
-            p_last_page_read: lastPageRead,
-            p_is_read: isRead,
+        await writeContentProgress(engineProgressRef(mangaId, chapterId, sourceOrder), {
+            page: lastPageRead,
+            isRead,
         });
-        // A completed chapter counts toward the daily reading streak. Fire-and-
-        // forget — the streak is a retention nicety, never blocks progress.
-        if (isRead) {
-            supabase.rpc('touch_reading_streak').then(undefined, () => {});
-        }
     } catch {
         // Optimistic overlay stands; the engine write (still performed) is the
         // shared fallback. Next fetch reconciles from Supabase.
@@ -155,16 +193,35 @@ export interface HistoryRef {
  */
 export async function getUserHistoryRefs(limit = 200): Promise<HistoryRef[]> {
     try {
-        const { data, error } = await supabase
-            .from('user_chapter_progress')
-            .select('chapter_id, updated_at')
-            .order('updated_at', { ascending: false })
-            .limit(limit);
-        if (error) throw error;
-        return (data ?? []).map((row) => ({
-            chapterId: Number(row.chapter_id),
-            lastReadUnix: Math.floor(new Date(row.updated_at as string).getTime() / 1000),
-        }));
+        const entries = await selectProgress((columns) =>
+            supabase
+                .from('user_chapter_progress')
+                .select(columns)
+                .order('updated_at', { ascending: false })
+                .limit(limit),
+        );
+
+        return entries
+            .filter((entry) => entry.ref.sourceKind === 'engine')
+            .map((entry) => ({
+                chapterId: Number(entry.chapterExternalId),
+                lastReadUnix: entry.updatedUnix,
+            }));
+    } catch {
+        return [];
+    }
+}
+
+/** This user's reading history across every format, newest first. */
+export async function getContentHistory(limit = 200): Promise<ProgressEntry[]> {
+    try {
+        return await selectProgress((columns) =>
+            supabase
+                .from('user_chapter_progress')
+                .select(columns)
+                .order('updated_at', { ascending: false })
+                .limit(limit),
+        );
     } catch {
         return [];
     }

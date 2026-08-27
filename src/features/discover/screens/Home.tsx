@@ -39,6 +39,9 @@ import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useSaasSourceAccess } from '@/features/source/services/SourceAccess.ts';
 import { DiscoverDedupeProvider, useDedupedMangas, useDiscoverClaim } from '@/features/discover/DiscoverDedupe.tsx';
 import { CoverImage } from '@/features/discover/components/CoverImage.tsx';
+import { Rail } from '@/features/catalog/components/Rail.tsx';
+import { EntityCard } from '@/features/catalog/components/EntityCard.tsx';
+import { ContentType } from '@/features/catalog/CatalogRef.ts';
 
 const normalizeTitle = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -48,16 +51,6 @@ const titleMatches = (query: string, candidate: string): boolean => {
     const c = normalizeTitle(candidate);
     if (q.length < 3 || c.length < 3) return false;
     return c.includes(q) || q.includes(c);
-};
-
-const railScrollSx = {
-    flexDirection: 'row' as const,
-    gap: 1.5,
-    overflowX: 'auto' as const,
-    pb: 1,
-    px: 0.5,
-    scrollbarWidth: 'thin' as const,
-    WebkitOverflowScrolling: 'touch' as const,
 };
 
 // Editorially curated popular titles (market research, 2026). Shown even on a
@@ -89,39 +82,16 @@ const SourcePopularRail = ({ sourceId }: { sourceId: string }) => {
     if (!mangas.length) return null;
 
     return (
-        <Box sx={{ mb: 3 }}>
-            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1, px: 0.5 }}>
-                <WhatshotIcon color="primary" fontSize="small" />
-                <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                    Popular right now
-                </Typography>
-            </Stack>
-            <Stack sx={railScrollSx}>
-                {mangas.map((manga) => (
-                    <Box
-                        key={manga.id}
-                        component={Link}
-                        to={AppRoutes.manga.path(manga.id)}
-                        sx={{ textDecoration: 'none', color: 'inherit', flex: '0 0 auto', width: 120 }}
-                    >
-                        <CoverImage src={Mangas.getThumbnailUrl(manga)} title={manga.title} />
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                mt: 0.5,
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                fontWeight: 600,
-                            }}
-                        >
-                            {manga.title}
-                        </Typography>
-                    </Box>
-                ))}
-            </Stack>
-        </Box>
+        <Rail title="Popular right now" icon={<WhatshotIcon color="primary" fontSize="small" />}>
+            {mangas.map((manga) => (
+                <EntityCard
+                    key={manga.id}
+                    title={manga.title}
+                    to={AppRoutes.manga.path(manga.id)}
+                    coverUrl={Mangas.getThumbnailUrl(manga)}
+                />
+            ))}
+        </Rail>
     );
 };
 
@@ -159,33 +129,16 @@ const SourceLatestRow = ({ sourceId }: { sourceId: string }) => {
     if (!mangas.length) return null;
 
     return (
-        <Box sx={{ mb: 3 }}>
-            <Stack sx={railScrollSx}>
-                {mangas.map((manga) => (
-                    <Box
-                        key={manga.id}
-                        component={Link}
-                        to={AppRoutes.manga.path(manga.id)}
-                        sx={{ textDecoration: 'none', color: 'inherit', flex: '0 0 auto', width: 120 }}
-                    >
-                        <CoverImage src={Mangas.getThumbnailUrl(manga)} title={manga.title} />
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                mt: 0.5,
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                fontWeight: 600,
-                            }}
-                        >
-                            {manga.title}
-                        </Typography>
-                    </Box>
-                ))}
-            </Stack>
-        </Box>
+        <Rail>
+            {mangas.map((manga) => (
+                <EntityCard
+                    key={manga.id}
+                    title={manga.title}
+                    to={AppRoutes.manga.path(manga.id)}
+                    coverUrl={Mangas.getThumbnailUrl(manga)}
+                />
+            ))}
+        </Rail>
     );
 };
 
@@ -324,19 +277,11 @@ const CuratedPicks = () => {
     if (!ready || !sources.length) return null;
 
     return (
-        <Box sx={{ mb: 3 }}>
-            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1, px: 0.5 }}>
-                <AutoAwesomeIcon color="primary" fontSize="small" />
-                <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                    Editor&apos;s picks
-                </Typography>
-            </Stack>
-            <Stack sx={railScrollSx}>
-                {CURATED_POPULAR.map((title) => (
-                    <CuratedPickCard key={title} title={title} sources={sources} />
-                ))}
-            </Stack>
-        </Box>
+        <Rail title="Editor's picks" icon={<AutoAwesomeIcon color="primary" fontSize="small" />}>
+            {CURATED_POPULAR.map((title) => (
+                <CuratedPickCard key={title} title={title} sources={sources} />
+            ))}
+        </Rail>
     );
 };
 
@@ -353,45 +298,26 @@ const OriginalsRail = ({ title, load }: { title: string; load: () => Promise<Ori
     if (!loaded || works.length === 0) return null;
 
     return (
-        <Box sx={{ mb: 3 }}>
-            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1, px: 0.5 }}>
-                <AutoStoriesIcon color="primary" fontSize="small" />
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, flexGrow: 1 }}>
-                    {title}
-                </Typography>
+        <Rail
+            title={title}
+            icon={<AutoStoriesIcon color="primary" fontSize="small" />}
+            action={
                 <Button component={Link} to={AppRoutes.originals.path} size="small" sx={{ textTransform: 'none' }}>
                     See all
                 </Button>
-            </Stack>
-            <Stack sx={railScrollSx}>
-                {works.map((work) => (
-                    <Box
-                        key={work.id}
-                        component={Link}
-                        to={AppRoutes.originalWork.path(work.id)}
-                        sx={{ textDecoration: 'none', color: 'inherit', flex: '0 0 auto', width: 120 }}
-                    >
-                        <Box
-                            component="img"
-                            src={coverUrl(work.cover_path) || undefined}
-                            alt={work.title}
-                            loading="lazy"
-                            sx={{
-                                width: 120,
-                                aspectRatio: '2 / 3',
-                                objectFit: 'cover',
-                                borderRadius: 2,
-                                backgroundColor: 'action.hover',
-                                boxShadow: '0 4px 14px rgba(0,0,0,0.35)',
-                            }}
-                        />
-                        <Typography variant="caption" sx={{ mt: 0.5, fontWeight: 600, display: 'block' }} noWrap>
-                            {work.title}
-                        </Typography>
-                    </Box>
-                ))}
-            </Stack>
-        </Box>
+            }
+        >
+            {works.map((work) => (
+                <EntityCard
+                    key={work.id}
+                    title={work.title}
+                    to={AppRoutes.originalWork.path(work.id)}
+                    coverUrl={coverUrl(work.cover_path)}
+                    contentType={(work.content_type as ContentType) ?? 'manga'}
+                    showFormatBadge
+                />
+            ))}
+        </Rail>
     );
 };
 
