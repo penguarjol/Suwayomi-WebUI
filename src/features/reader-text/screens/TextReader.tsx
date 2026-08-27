@@ -16,7 +16,6 @@ import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import TuneIcon from '@mui/icons-material/Tune';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import { TextReaderView, type TextReaderControls } from '@/features/reader-text/components/TextReaderView.tsx';
@@ -34,6 +33,7 @@ import {
     toTextPosition,
 } from '@/features/reader-text/TextProgress.ts';
 import { type BookEntry, bookEntryToRef, bookFilePath, linkOutLabel } from '@/features/books/Books.ts';
+import { AvailabilityPanel } from '@/features/books/components/AvailabilityPanel.tsx';
 import { fetchBookEntry, fetchBookFile } from '@/features/books/BooksApi.ts';
 import { wholeWorkProgressRef } from '@/features/catalog/ContentProgress.ts';
 import type { SourceKind } from '@/features/catalog/CatalogRef.ts';
@@ -200,26 +200,17 @@ export function TextReader() {
 
     if (gatedEntry) {
         return (
-            <Stack sx={{ alignItems: 'center', textAlign: 'center', gap: 2, p: 4, maxWidth: 420, mx: 'auto', mt: 6 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                    {gatedEntry.title}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    {linkOutLabel(gatedEntry.readGate.reason)}
-                </Typography>
-                {gatedEntry.links.info && (
-                    <Button
-                        variant="contained"
-                        endIcon={<OpenInNewIcon />}
-                        href={gatedEntry.links.info}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700 }}
-                    >
-                        View details
-                    </Button>
-                )}
-                <Button onClick={() => navigate(-1)} sx={{ textTransform: 'none' }}>
+            <Stack sx={{ gap: 2, p: 3, maxWidth: 560, mx: 'auto', mt: 4 }}>
+                <Stack sx={{ alignItems: 'center', textAlign: 'center', gap: 0.5 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                        {gatedEntry.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        {linkOutLabel(gatedEntry.readGate.reason)}
+                    </Typography>
+                </Stack>
+                <AvailabilityPanel entry={gatedEntry} />
+                <Button onClick={() => navigate(-1)} sx={{ textTransform: 'none', alignSelf: 'center' }}>
                     Go back
                 </Button>
             </Stack>

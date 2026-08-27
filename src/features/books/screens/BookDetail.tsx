@@ -15,12 +15,12 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
-import { type BookEntry, bookEntryToRef, linkOutLabel } from '@/features/books/Books.ts';
+import { type BookEntry, bookEntryToRef } from '@/features/books/Books.ts';
+import { AvailabilityPanel } from '@/features/books/components/AvailabilityPanel.tsx';
 import { fetchBookEntry } from '@/features/books/BooksApi.ts';
 import { readerRouteFor } from '@/features/catalog/ReaderRoute.ts';
 import type { SourceKind } from '@/features/catalog/CatalogRef.ts';
@@ -144,7 +144,7 @@ export function BookDetail() {
                     </Stack>
 
                     <Stack sx={{ flexDirection: 'row', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-                        {readerRoute ? (
+                        {readerRoute && (
                             <Button
                                 component={RouterLink}
                                 to={readerRoute}
@@ -154,19 +154,6 @@ export function BookDetail() {
                             >
                                 Read now
                             </Button>
-                        ) : (
-                            entry.links.info && (
-                                <Button
-                                    variant="contained"
-                                    endIcon={<OpenInNewIcon />}
-                                    href={entry.links.info}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700 }}
-                                >
-                                    {linkOutLabel(entry.readGate.reason)}
-                                </Button>
-                            )
                         )}
                         <IconButton
                             onClick={toggleLibrary}
@@ -175,12 +162,6 @@ export function BookDetail() {
                             {inLibrary ? <FavoriteIcon color="primary" /> : <FavoriteBorderIcon />}
                         </IconButton>
                     </Stack>
-
-                    {!readerRoute && (
-                        <Typography variant="caption" color="text.secondary">
-                            Nexus indexes this title but does not host it. Read it through your library or a retailer.
-                        </Typography>
-                    )}
                 </Stack>
             </Stack>
 
@@ -189,6 +170,8 @@ export function BookDetail() {
                     {entry.description}
                 </Typography>
             )}
+
+            <AvailabilityPanel entry={entry} />
         </Stack>
     );
 }
