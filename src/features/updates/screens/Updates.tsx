@@ -25,10 +25,18 @@ import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { Chapters } from '@/features/chapter/services/Chapters.ts';
 import { useAppTitleAndAction } from '@/features/navigation-bar/hooks/useAppTitleAndAction.ts';
 import { GROUPED_VIRTUOSO_Z_INDEX } from '@/lib/virtuoso/Virtuoso.constants.ts';
+import { useUserLibraryStore } from '@/features/library/services/UserLibrary.ts';
+import { shouldQueryUpdates, updatesChapterFilter, updatesFeedState } from '@/features/updates/UpdatesFeed.ts';
 
 export const Updates: React.FC = () => {
     const { t } = useTranslation();
     const { appBarHeight } = useNavBarContext();
+
+    // The engine's inLibrary flag is shared across accounts, so the feed is
+    // scoped to this user's own series instead (ADR-0005).
+    const libraryLoaded = useUserLibraryStore((state) => state.loaded);
+    const favoriteIds = useUserLibraryStore((state) => state.favoriteIds);
+    const filter = useMemo(() => updatesChapterFilter(favoriteIds), [favoriteIds]);
 
     const {
         data: chapterUpdateData,
@@ -36,10 +44,15 @@ export const Updates: React.FC = () => {
         error,
         fetchMore,
         refetch,
-    } = requestManager.useGetRecentlyUpdatedChapters(undefined, {
-        fetchPolicy: 'cache-and-network',
-        notifyOnNetworkStatusChange: true,
-    });
+    } = requestManager.useGetRecentlyUpdatedChapters(
+        undefined,
+        {
+            fetchPolicy: 'cache-and-network',
+            notifyOnNetworkStatusChange: true,
+            skip: !shouldQueryUpdates(libraryLoaded, favoriteIds),
+        },
+        filter,
+    );
     const hasNextPage = !!chapterUpdateData?.chapters.pageInfo.hasNextPage;
     const endCursor = chapterUpdateData?.chapters.pageInfo.endCursor;
     const updateEntries = chapterUpdateData?.chapters.nodes ?? [];
@@ -92,7 +105,27 @@ export const Updates: React.FC = () => {
         );
     }
 
-    if (!isLoading && updateEntries.length === 0) {
+    const feedState = updatesFeedState({
+        libraryLoaded,
+        mangaIds: favoriteIds,
+        isLoading,
+        entryCount: updateEntries.length,
+    });
+
+    if (feedState === 'loading') {
+        return <LoadingPlaceholder />;
+    }
+
+    if (feedState === 'empty-library') {
+        return (
+            <EmptyViewAbsoluteCentered
+                message={t('library.error.label.empty')}
+                messageExtra={t('updates.error.label.empty_library_hint')}
+            />
+        );
+    }
+
+    if (feedState === 'no-updates') {
         return <EmptyViewAbsoluteCentered message={t('updates.error.label.no_updates_available')} />;
     }
 

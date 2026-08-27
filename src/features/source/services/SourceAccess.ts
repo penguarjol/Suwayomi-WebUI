@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useBillingStore } from '@/features/billing/Billing.ts';
+import { apiFetch } from '@/lib/requests/client/ApiFetch.ts';
 
 type SourceAccessInfo = {
     id: string | number;
@@ -42,7 +43,7 @@ function normalizeConfig(raw: Partial<SaasSourceConfig> | null | undefined): Saa
 }
 
 export async function fetchSaasSourceConfig(): Promise<SaasSourceConfig> {
-    const response = await fetch('/api/saas/config');
+    const response = await apiFetch('/api/saas/config');
     if (!response.ok) {
         throw new Error(`Source config returned ${response.status}`);
     }

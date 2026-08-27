@@ -57,6 +57,7 @@ import {
     getReaderTapZoneStore,
 } from '@/features/reader/stores/ReaderStore.ts';
 import { Confirmation } from '@/base/AppAwaitableComponent.ts';
+import { scrollBehavior } from '@/features/theme/ReducedMotion.tsx';
 
 const getScrollDirectionInvert = (
     scrollDirection: ScrollDirection,
@@ -146,7 +147,7 @@ export class ReaderControls {
 
             element.scroll({
                 ...scrollToOptions,
-                behavior: 'smooth',
+                behavior: scrollBehavior(),
             });
         };
 

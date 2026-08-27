@@ -34,6 +34,9 @@ import { supabase } from '@/lib/SupabaseClient.ts';
 import { useBillingStore } from '@/features/billing/Billing.ts';
 import { isSetupComplete, useSourcePrefs } from '@/features/source/services/SourcePreferences.ts';
 import { useSaasSourceAccess } from '@/features/source/services/SourceAccess.ts';
+import { InterestStep } from '@/features/source/components/InterestStep.tsx';
+import { modeForInterests, useContentMode } from '@/features/catalog/ContentMode.ts';
+import type { ContentMode } from '@/features/catalog/CatalogRef.ts';
 
 /**
  * First-run source setup — a compact, unskippable modal shown once after login.
@@ -42,8 +45,14 @@ import { useSaasSourceAccess } from '@/features/source/services/SourceAccess.ts'
  * before any are shown (ADR-0011). NSFW and non-allow-listed sources are excluded
  * by `useSaasSourceAccess`. Admins skip this (they curate the allow-list).
  *
- * The confirm action is gated ONLY on the consent checkbox, never on the source
- * list finishing loading, so a slow/failed source fetch can never trap the user.
+ * Two steps: what the reader is interested in (which sets the persisted content
+ * mode), then which manga sources to enable. A books-only reader never sees the
+ * source step, because manga sources are irrelevant to them.
+ *
+ * The confirm action is never gated on the source list finishing loading, so a
+ * slow/failed source fetch cannot trap the user. It IS gated on picking at least
+ * one source when sources exist — finishing with none leaves an app that looks
+ * broken.
  */
 export const SourceSetupWizard = () => {
     const isAuthenticated = AuthManager.useIsAuthenticated();
@@ -102,6 +111,9 @@ export const SourceSetupWizard = () => {
     const [selected, setSelected] = useState<Set<string> | null>(null);
     const [consented, setConsented] = useState(false);
     const [query, setQuery] = useState('');
+    const [step, setStep] = useState<'interests' | 'sources'>('interests');
+    const [interests, setInterests] = useState<ContentMode[]>([]);
+    const setMode = useContentMode((state) => state.setMode);
 
     // Default to all selectable enabled once the list arrives; the user can deselect.
     useEffect(() => {
@@ -130,9 +142,26 @@ export const SourceSetupWizard = () => {
             return next;
         });
 
+    const wantsManga = interests.includes('manga');
+    // A books-only reader has no use for manga sources, so the step is skipped
+    // and setup completes with none enabled — deliberately, not by accident.
+    const needsSourceStep = wantsManga;
+
     const finish = () => {
+        setMode(modeForInterests(interests));
         if (uid) completeSetup(uid, [...(selected ?? new Set<string>())], allIds);
         setDone(true);
+    };
+
+    /*
+     * Finishing with zero sources selected while sources exist leaves an app
+     * with an empty catalog, which reads as broken. An unavailable source list
+     * is a different case: blocking there would trap the user, so it is allowed.
+     */
+    const canFinish = () => {
+        if (!consented) return false;
+        if (!needsSourceStep) return true;
+        return selectable.length === 0 || selectedCount > 0;
     };
 
     let listContent: JSX.Element;
@@ -186,6 +215,8 @@ export const SourceSetupWizard = () => {
         );
     }
 
+    const isInterestStep = step === 'interests';
+
     return (
         <Dialog open fullWidth maxWidth="sm" disableEscapeKeyDown PaperProps={{ sx: { borderRadius: 3 } }}>
             <DialogTitle>
@@ -197,79 +228,126 @@ export const SourceSetupWizard = () => {
                         sx={{ width: 26, height: 26, borderRadius: '8px' }}
                     />
                     <Typography component="span" variant="h6" sx={{ fontWeight: 800 }}>
-                        Choose your sources
+                        {isInterestStep ? 'What do you read?' : 'Choose your sources'}
                     </Typography>
                 </Stack>
             </DialogTitle>
             <DialogContent dividers>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                    Nexus is a reader. Pick the independent third-party sources you want to read from — you can change
-                    this anytime under Manage sources.
-                </Typography>
-
-                {selectable.length > 0 && (
-                    <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1 }}>
-                        <Chip size="small" color="primary" variant="outlined" label={`${selectedCount} selected`} />
-                        <Box sx={{ flexGrow: 1 }} />
-                        <Button
-                            size="small"
-                            onClick={() => setSelected(new Set(allIds))}
-                            sx={{ textTransform: 'none' }}
-                        >
-                            All
-                        </Button>
-                        <Button
-                            size="small"
-                            color="inherit"
-                            onClick={() => setSelected(new Set())}
-                            sx={{ textTransform: 'none' }}
-                        >
-                            Clear
-                        </Button>
-                    </Stack>
-                )}
-
-                {selectable.length > 6 && (
-                    <TextField
-                        fullWidth
-                        size="small"
-                        placeholder="Search sources"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        sx={{ mb: 1 }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon fontSize="small" />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
-                )}
-
-                {listContent}
-
-                <FormControlLabel
-                    sx={{ mt: 1, alignItems: 'flex-start' }}
-                    control={<Checkbox checked={consented} onChange={(e) => setConsented(e.target.checked)} />}
-                    label={
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                            I understand these are independent third-party sources and that I am choosing to retrieve
-                            content from them. Nexus is a reader and does not host or provide that content.
+                {isInterestStep ? (
+                    <InterestStep selected={interests} onChange={setInterests} />
+                ) : (
+                    <>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                            Nexus is a reader. Pick the independent third-party sources you want to read from — you can
+                            change this anytime under Manage sources.
                         </Typography>
-                    }
-                />
+
+                        {selectable.length > 0 && (
+                            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1 }}>
+                                <Chip
+                                    size="small"
+                                    color="primary"
+                                    variant="outlined"
+                                    label={`${selectedCount} selected`}
+                                />
+                                <Box sx={{ flexGrow: 1 }} />
+                                <Button
+                                    size="small"
+                                    onClick={() => setSelected(new Set(allIds))}
+                                    sx={{ textTransform: 'none' }}
+                                >
+                                    All
+                                </Button>
+                                <Button
+                                    size="small"
+                                    color="inherit"
+                                    onClick={() => setSelected(new Set())}
+                                    sx={{ textTransform: 'none' }}
+                                >
+                                    Clear
+                                </Button>
+                            </Stack>
+                        )}
+
+                        {selectable.length > 6 && (
+                            <TextField
+                                fullWidth
+                                size="small"
+                                placeholder="Search sources"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                sx={{ mb: 1 }}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <SearchIcon fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        )}
+
+                        {listContent}
+
+                        {selectable.length > 0 && selectedCount === 0 && (
+                            <Typography variant="caption" color="warning.main" sx={{ display: 'block', mt: 1 }}>
+                                Pick at least one source, otherwise there is nothing to read.
+                            </Typography>
+                        )}
+
+                        <FormControlLabel
+                            sx={{ mt: 1, alignItems: 'flex-start' }}
+                            control={<Checkbox checked={consented} onChange={(e) => setConsented(e.target.checked)} />}
+                            label={
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                                    I understand these are independent third-party sources and that I am choosing to
+                                    retrieve content from them. Nexus is a reader and does not host or provide that
+                                    content.
+                                </Typography>
+                            }
+                        />
+                    </>
+                )}
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
-                <Button
-                    onClick={finish}
-                    variant="contained"
-                    disabled={!consented}
-                    fullWidth
-                    sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '50px' }}
-                >
-                    {selectedCount > 0 ? `Start reading (${selectedCount})` : 'Start reading'}
-                </Button>
+                {isInterestStep ? (
+                    <Button
+                        onClick={() => {
+                            if (needsSourceStep) {
+                                setStep('sources');
+                            } else {
+                                // No source step to consent on, so nothing to acknowledge.
+                                setConsented(true);
+                                finish();
+                            }
+                        }}
+                        variant="contained"
+                        disabled={interests.length === 0}
+                        fullWidth
+                        sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '50px' }}
+                    >
+                        {needsSourceStep ? 'Next: choose sources' : 'Start reading'}
+                    </Button>
+                ) : (
+                    <>
+                        <Button
+                            onClick={() => setStep('interests')}
+                            color="inherit"
+                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                        >
+                            Back
+                        </Button>
+                        <Button
+                            onClick={finish}
+                            variant="contained"
+                            disabled={!canFinish()}
+                            fullWidth
+                            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '50px' }}
+                        >
+                            {selectedCount > 0 ? `Start reading (${selectedCount})` : 'Start reading'}
+                        </Button>
+                    </>
+                )}
             </DialogActions>
         </Dialog>
     );

@@ -10,6 +10,7 @@
     "error": {
       "label": {
         "create_failure": "Could not create category",
+        "delete_failure": "Could not delete category",
         "empty": "The category is empty",
         "request_failure": "Could not load categories"
       },
@@ -439,6 +440,7 @@
     },
     "label": {
       "advanced": "Advanced",
+      "all": "All",
       "are_you_sure": "Are you sure?",
       "asterisk": "*",
       "auto": "Auto",
@@ -1325,6 +1327,15 @@
       "show_nsfw_description": "Hide NSFW extensions and sources",
       "theme": "Theme"
     },
+    "notifications": {
+      "label": {
+        "denied": "Blocked in your browser settings. Allow notifications for this site to turn them back on.",
+        "description": "Get notified on this device when a series you follow updates",
+        "unconfigured": "Not available on this server yet",
+        "unsupported": "This browser does not support notifications"
+      },
+      "title": "Push notifications"
+    },
     "server": {
       "address": {
         "client": {
@@ -1806,6 +1817,7 @@
   "updates": {
     "error": {
       "label": {
+        "empty_library_hint": "Add a series to your library and its new chapters will appear here.",
         "no_updates_available": "You don't have any updates yet."
       }
     },

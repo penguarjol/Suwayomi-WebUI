@@ -25,6 +25,7 @@ import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { SearchParam } from '@/base/Base.types.ts';
 import { SplashScreen } from '@/features/authentication/components/SplashScreen.tsx';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 export const LoginPage = () => {
     const theme = useTheme();
@@ -113,7 +114,7 @@ export const LoginPage = () => {
             sx={{
                 position: 'relative',
                 width: '100vw',
-                height: '100vh',
+                height: viewportHeight(),
                 overflow: 'hidden',
                 [theme.breakpoints.up('lg')]: {
                     flexDirection: 'row',
@@ -126,13 +127,13 @@ export const LoginPage = () => {
                         sx: {
                             position: 'relative',
                             minWidth: 'auto',
-                            minHeight: '50vh',
+                            minHeight: '50dvh',
                             flexBasis: '60%',
                             p: 4,
                             background: `linear-gradient(135deg, ${theme.palette.background.default} 0%, rgba(14, 9, 20, 0.8) 100%)`,
                             [theme.breakpoints.up('lg')]: {
-                                minHeight: '0vh',
-                                height: '100vh',
+                                minHeight: 0,
+                                height: viewportHeight(),
                             },
                         },
                     },
@@ -141,7 +142,7 @@ export const LoginPage = () => {
             <Stack
                 sx={{
                     position: 'relative',
-                    minHeight: '50vh',
+                    minHeight: '50dvh',
                     flexBasis: '40%',
                     p: 4,
                     justifyContent: 'center',
@@ -150,8 +151,8 @@ export const LoginPage = () => {
                     backdropFilter: 'blur(30px)',
                     borderLeft: '1px solid rgba(255, 255, 255, 0.05)',
                     [theme.breakpoints.up('lg')]: {
-                        minHeight: '0vh',
-                        height: '100vh',
+                        minHeight: 0,
+                        height: viewportHeight(),
                     },
                 }}
             >

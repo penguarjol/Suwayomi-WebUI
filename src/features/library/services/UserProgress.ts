@@ -160,6 +160,28 @@ export async function writeContentProgress(ref: ProgressRef, position: ProgressP
     }
 }
 
+/**
+ * This user's stored position for one content ref, or null when it has never
+ * been opened. Used by the text reader to resume from a locator.
+ */
+export async function getContentProgress(ref: ProgressRef): Promise<ProgressEntry | null> {
+    try {
+        const entries = await selectProgress((columns) =>
+            supabase
+                .from('user_chapter_progress')
+                .select(columns)
+                .eq('source_kind', ref.sourceKind)
+                .eq('work_external_id', ref.workExternalId)
+                .eq('chapter_external_id', ref.chapterExternalId)
+                .limit(1),
+        );
+        return entries[0] ?? null;
+    } catch {
+        // Resuming is a convenience; a failure opens the book at the start.
+        return null;
+    }
+}
+
 /** Persist this user's progress for an engine chapter and overlay it immediately. */
 export async function writeUserProgress(
     mangaId: number,

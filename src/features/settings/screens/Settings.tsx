@@ -32,6 +32,7 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { ImageCache } from '@/lib/service-worker/ImageCache.ts';
 import { useBillingStore } from '@/features/billing/Billing.ts';
+import { PushNotificationSetting } from '@/features/push/components/PushNotificationSetting.tsx';
 
 export function Settings() {
     const { t } = useTranslation();
@@ -72,6 +73,7 @@ export function Settings() {
                 </ListItemIcon>
                 <ListItemText primary={t('history.title')} />
             </ListItemLink>
+            <PushNotificationSetting />
             {isAdmin && (
                 <>
                     <ListItemLink to={AppRoutes.settings.childRoutes.library.path}>

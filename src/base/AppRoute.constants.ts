@@ -273,6 +273,22 @@ export const AppRoutes = {
         match: 'originals/read/:chapterId',
         path: (chapterId: string) => `/originals/read/${chapterId}`,
     },
+    books: {
+        match: 'books',
+        path: (search?: string) => UrlUtil.addParams('/books', UrlUtil.createQueryParam(search)),
+    },
+    bookDetail: {
+        // The identifier is a query parameter, not a path segment: Standard
+        // Ebooks ids contain a slash (`author-slug/title-slug`).
+        match: 'books/detail/:sourceKind',
+        path: (sourceKind: string, externalId: string) =>
+            `/books/detail/${sourceKind}?${new URLSearchParams({ id: externalId }).toString()}`,
+    },
+    bookReader: {
+        match: 'books/read/:sourceKind',
+        path: (sourceKind: string, externalId: string) =>
+            `/books/read/${sourceKind}?${new URLSearchParams({ id: externalId }).toString()}`,
+    },
     studio: {
         match: 'studio',
         path: '/studio',

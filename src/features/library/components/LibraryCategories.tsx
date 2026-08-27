@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Stack from '@mui/material/Stack';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
@@ -26,12 +27,14 @@ import {
     UserCategory,
     createCategory,
     deleteCategory,
-    getCategoryIdsForManga,
+    getCategoryIdsForRef,
     listCategories,
-    setMangaCategories,
+    nextPosition,
+    setRefCategories,
 } from '@/features/library/services/UserCategories.ts';
 import { makeToast } from '@/base/utils/Toast.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { CatalogRef } from '@/features/catalog/CatalogRef.ts';
 
 const ManageDialog = ({
     open,
@@ -44,16 +47,17 @@ const ManageDialog = ({
     onClose: () => void;
     onChanged: () => void;
 }) => {
+    const { t } = useTranslation();
     const [name, setName] = useState('');
 
     const add = async () => {
         if (!name.trim()) return;
         try {
-            await createCategory(name.trim(), categories.length);
+            await createCategory(name.trim(), nextPosition(categories));
             setName('');
             onChanged();
         } catch (e) {
-            makeToast('Could not create category', 'error', getErrorMessage(e));
+            makeToast(t('category.error.label.create_failure'), 'error', getErrorMessage(e));
         }
     };
 
@@ -62,25 +66,25 @@ const ManageDialog = ({
             await deleteCategory(id);
             onChanged();
         } catch (e) {
-            makeToast('Could not delete category', 'error', getErrorMessage(e));
+            makeToast(t('category.error.label.delete_failure'), 'error', getErrorMessage(e));
         }
     };
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-            <DialogTitle sx={{ fontWeight: 800 }}>Manage categories</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 800 }}>{t('category.dialog.title.edit_category_other')}</DialogTitle>
             <DialogContent>
                 <Stack sx={{ gap: 1, pt: 1 }}>
                     <Stack sx={{ flexDirection: 'row', gap: 1 }}>
                         <TextField
                             size="small"
                             fullWidth
-                            label="New category"
+                            label={t('category.dialog.title.new_category')}
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                         />
                         <Button variant="contained" onClick={add} sx={{ textTransform: 'none' }}>
-                            Add
+                            {t('global.button.add')}
                         </Button>
                     </Stack>
                     {categories.map((category) => (
@@ -89,21 +93,25 @@ const ManageDialog = ({
                             sx={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                         >
                             <Typography>{category.name}</Typography>
-                            <IconButton size="small" aria-label="delete category" onClick={() => remove(category.id)}>
+                            <IconButton
+                                size="small"
+                                aria-label={t('global.button.delete')}
+                                onClick={() => remove(category.id)}
+                            >
                                 <DeleteIcon fontSize="small" />
                             </IconButton>
                         </Stack>
                     ))}
                     {!categories.length && (
                         <Typography variant="body2" color="text.secondary">
-                            No categories yet. Create one to organize your library.
+                            {t('category.error.no_categories_found.label.info')}
                         </Typography>
                     )}
                 </Stack>
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose} sx={{ textTransform: 'none' }}>
-                    Done
+                    {t('global.button.ok')}
                 </Button>
             </DialogActions>
         </Dialog>
@@ -122,7 +130,17 @@ export const CategoryBar = ({
     onSelect: (id: string | null) => void;
     onChanged: () => void;
 }) => {
+    const { t } = useTranslation();
     const [manageOpen, setManageOpen] = useState(false);
+
+    const manageDialog = (
+        <ManageDialog
+            open={manageOpen}
+            categories={categories}
+            onClose={() => setManageOpen(false)}
+            onChanged={onChanged}
+        />
+    );
 
     if (!categories.length) {
         return (
@@ -133,14 +151,9 @@ export const CategoryBar = ({
                     onClick={() => setManageOpen(true)}
                     sx={{ textTransform: 'none', mb: 1, opacity: 0.8 }}
                 >
-                    Categories
+                    {t('category.title.category_other')}
                 </Button>
-                <ManageDialog
-                    open={manageOpen}
-                    categories={categories}
-                    onClose={() => setManageOpen(false)}
-                    onChanged={onChanged}
-                />
+                {manageDialog}
             </>
         );
     }
@@ -149,7 +162,7 @@ export const CategoryBar = ({
         <>
             <Stack sx={{ flexDirection: 'row', gap: 1, mb: 2, overflowX: 'auto', pb: 0.5, alignItems: 'center' }}>
                 <Chip
-                    label="All"
+                    label={t('global.label.all')}
                     color={selected === null ? 'primary' : 'default'}
                     onClick={() => onSelect(null)}
                     size="small"
@@ -163,40 +176,43 @@ export const CategoryBar = ({
                         size="small"
                     />
                 ))}
-                <IconButton size="small" aria-label="manage categories" onClick={() => setManageOpen(true)}>
+                <IconButton
+                    size="small"
+                    aria-label={t('category.dialog.title.edit_category_other')}
+                    onClick={() => setManageOpen(true)}
+                >
                     <TuneIcon fontSize="small" />
                 </IconButton>
             </Stack>
-            <ManageDialog
-                open={manageOpen}
-                categories={categories}
-                onClose={() => setManageOpen(false)}
-                onChanged={onChanged}
-            />
+            {manageDialog}
         </>
     );
 };
 
-/** Per-manga "assign to categories" button + dialog. */
-export const AssignCategoriesButton = ({
-    mangaId,
+/** Checkbox list of categories for one catalog entry. Controlled by the caller. */
+export const AssignCategoriesDialog = ({
+    open,
+    entryRef,
     categories,
+    onClose,
     onChanged,
 }: {
-    mangaId: number;
+    open: boolean;
+    entryRef: CatalogRef;
     categories: UserCategory[];
+    onClose: () => void;
     onChanged?: () => void;
 }) => {
-    const [open, setOpen] = useState(false);
+    const { t } = useTranslation();
     const [selected, setSelected] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        if (open) {
-            getCategoryIdsForManga(mangaId)
-                .then((ids) => setSelected(new Set(ids)))
-                .catch(() => setSelected(new Set()));
-        }
-    }, [open, mangaId]);
+        if (!open) return;
+        getCategoryIdsForRef(entryRef)
+            .then((ids) => setSelected(new Set(ids)))
+            .catch(() => setSelected(new Set()));
+        // The ref is identified by these two fields; the object identity churns.
+    }, [open, entryRef.sourceKind, entryRef.externalId]);
 
     const toggle = (id: string) =>
         setSelected((prev) => {
@@ -208,19 +224,69 @@ export const AssignCategoriesButton = ({
 
     const save = async () => {
         try {
-            await setMangaCategories(mangaId, [...selected]);
-            setOpen(false);
+            await setRefCategories(entryRef, [...selected]);
+            onClose();
             onChanged?.();
         } catch (e) {
-            makeToast('Could not update categories', 'error', getErrorMessage(e));
+            makeToast(t('manga.action.category.label.error_other'), 'error', getErrorMessage(e));
         }
     };
+
+    return (
+        <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
+            <DialogTitle sx={{ fontWeight: 800 }}>{t('category.title.set_categories')}</DialogTitle>
+            <DialogContent>
+                {categories.length ? (
+                    <Stack>
+                        {categories.map((category) => (
+                            <FormControlLabel
+                                key={category.id}
+                                control={
+                                    <Checkbox
+                                        checked={selected.has(category.id)}
+                                        onChange={() => toggle(category.id)}
+                                    />
+                                }
+                                label={category.name}
+                            />
+                        ))}
+                    </Stack>
+                ) : (
+                    <Typography variant="body2" color="text.secondary">
+                        {t('category.error.no_categories_found.label.info')}
+                    </Typography>
+                )}
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+                    {t('global.button.cancel')}
+                </Button>
+                <Button variant="contained" onClick={save} disabled={!categories.length} sx={{ textTransform: 'none' }}>
+                    {t('global.button.save')}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+/** Per-entry "assign to categories" overlay button. Any format, keyed by ref. */
+export const AssignCategoriesButton = ({
+    entryRef,
+    categories,
+    onChanged,
+}: {
+    entryRef: CatalogRef;
+    categories: UserCategory[];
+    onChanged?: () => void;
+}) => {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
 
     return (
         <>
             <IconButton
                 size="small"
-                aria-label="assign categories"
+                aria-label={t('category.title.set_categories')}
                 onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -238,44 +304,13 @@ export const AssignCategoriesButton = ({
             >
                 <LabelOutlinedIcon fontSize="small" />
             </IconButton>
-            <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs">
-                <DialogTitle sx={{ fontWeight: 800 }}>Add to categories</DialogTitle>
-                <DialogContent>
-                    {categories.length ? (
-                        <Stack>
-                            {categories.map((category) => (
-                                <FormControlLabel
-                                    key={category.id}
-                                    control={
-                                        <Checkbox
-                                            checked={selected.has(category.id)}
-                                            onChange={() => toggle(category.id)}
-                                        />
-                                    }
-                                    label={category.name}
-                                />
-                            ))}
-                        </Stack>
-                    ) : (
-                        <Typography variant="body2" color="text.secondary">
-                            Create a category first (Categories button above the library).
-                        </Typography>
-                    )}
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setOpen(false)} sx={{ textTransform: 'none' }}>
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="contained"
-                        onClick={save}
-                        disabled={!categories.length}
-                        sx={{ textTransform: 'none' }}
-                    >
-                        Save
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <AssignCategoriesDialog
+                open={open}
+                entryRef={entryRef}
+                categories={categories}
+                onClose={() => setOpen(false)}
+                onChanged={onChanged}
+            />
         </>
     );
 };

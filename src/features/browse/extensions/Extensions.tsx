@@ -52,6 +52,7 @@ import {
 import { MetadataBrowseSettings } from '@/features/browse/Browse.types.ts';
 import { useAppAction } from '@/features/navigation-bar/hooks/useAppAction.ts';
 import { SearchParam } from '@/base/Base.types.ts';
+import { apiFetch } from '@/lib/requests/client/ApiFetch.ts';
 
 const LANGUAGE = 0;
 const EXTENSIONS = 1;
@@ -140,7 +141,7 @@ export function Extensions({ tabsMenuHeight }: { tabsMenuHeight: number }) {
 
     // Fetch Allowed Extensions for SaaS
     useEffect(() => {
-        fetch('/api/saas/config')
+        apiFetch('/api/saas/config')
             .then((res) => res.json())
             .then((config) => setAllowedExtensions(config.allowedExtensions))
             .catch((e) => makeToast('Failed to load filtered source list', 'error', getErrorMessage(e)));

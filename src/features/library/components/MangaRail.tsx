@@ -17,6 +17,7 @@ import { useApprovedSourceIds } from '@/features/library/services/useApprovedSou
 import { DiscoverMangaRank } from '@/features/discover/Discover.ts';
 import { Rail } from '@/features/catalog/components/Rail.tsx';
 import { EntityCard } from '@/features/catalog/components/EntityCard.tsx';
+import { type ShelfState, useShelfReport } from '@/features/catalog/ShelfPresence.tsx';
 
 const RankBadge = ({ label }: { label: string }) => (
     <Box
@@ -47,6 +48,7 @@ export const MangaRail = ({
     loadRanks,
     rankLabel,
     fallback,
+    action,
 }: {
     title: string;
     icon?: ReactNode;
@@ -55,6 +57,8 @@ export const MangaRail = ({
     rankLabel?: string;
     /** Rendered when the ranked/id list resolves empty (e.g. preseed content). */
     fallback?: ReactNode;
+    /** Rendered on the right of the heading, e.g. a "see all" or dismiss control. */
+    action?: ReactNode;
 }) => {
     const [ids, setIds] = useState<number[]>([]);
     const [ranks, setRanks] = useState<Map<number, DiscoverMangaRank>>(new Map());
@@ -88,6 +92,10 @@ export const MangaRail = ({
 
     const rankCaption = (rank?: DiscoverMangaRank): string | null => {
         if (!rank) return null;
+        if (rank.avg_rating) {
+            const count = rank.review_count ?? 0;
+            return `${rank.avg_rating.toFixed(1)}/5 · ${count} ${count === 1 ? 'rating' : 'ratings'}`;
+        }
         if (rank.readers && rank.chapters_read) {
             return `${rank.readers} readers · ${rank.chapters_read} reads`;
         }
@@ -116,13 +124,19 @@ export const MangaRail = ({
             .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     }, [data?.mangas.nodes, ids, isApproved]);
 
+    let shelfState: ShelfState = 'pending';
+    if (loaded && sourcesReady) {
+        shelfState = mangas.length ? 'filled' : 'empty';
+    }
+    useShelfReport(`manga:${title}`, shelfState);
+
     // Hide the rail until sources load, so unfiltered (possibly NSFW) titles never flash.
     if (!loaded || !sourcesReady) return null;
     // No ranked content yet — show the preseed fallback if one was provided.
     if (mangas.length === 0) return (fallback as JSX.Element) ?? null;
 
     return (
-        <Rail title={title} icon={icon}>
+        <Rail title={title} icon={icon} action={action}>
             {mangas.map((manga) => {
                 const rank = ranks.get(manga.id);
                 const badge = rankBadge(rank);

@@ -46,6 +46,7 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { makeToast } from '@/base/utils/Toast.ts';
 import { ChapterListCard } from '@/features/chapter/components/cards/ChapterListCard.tsx';
 import { VirtuosoPersisted } from '@/lib/virtuoso/Component/VirtuosoPersisted.tsx';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 type ChapterListHeaderProps = {
     scrollbarWidth: number;
@@ -68,7 +69,7 @@ const StyledVirtuoso = styled(VirtuosoPersisted, {
     listStyle: 'none',
     padding: 0,
     [theme.breakpoints.up('md')]: {
-        height: `calc(100vh - ${topOffset}px)`,
+        height: viewportHeight(topOffset),
         margin: 0,
     },
 }));

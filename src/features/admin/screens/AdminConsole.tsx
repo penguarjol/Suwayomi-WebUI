@@ -52,7 +52,19 @@ import {
     dismissAvatarReport,
     getAvatarReports,
 } from '@/features/profile/PublicProfile.ts';
+import { Confirmation } from '@/base/AppAwaitableComponent.ts';
 import { UserAvatar } from '@/features/profile/components/UserAvatar.tsx';
+import {
+    PAYOUT_ACTIONS,
+    PayoutAction,
+    PayoutRequest,
+    PayoutRequestStatus,
+    canApply,
+    formatCents,
+    isOpen,
+    listPayouts,
+    resolvePayout,
+} from '@/features/admin/services/Payouts.ts';
 import {
     Campaign,
     createCampaign,
@@ -1109,7 +1121,7 @@ const ExtensionManager = () => (
             Install or remove source extensions. Installed sources then appear under the Sources tab, where you choose
             who can see them. This is the same catalog the standalone Extensions tab used to show.
         </Typography>
-        <Box sx={{ minHeight: '60vh', mx: -1 }}>
+        <Box sx={{ minHeight: '60dvh', mx: -1 }}>
             <Extensions tabsMenuHeight={0} />
         </Box>
     </Stack>
@@ -1423,6 +1435,172 @@ const DmcaQueue = () => {
     );
 };
 
+const PAYOUT_STATUS_COLOR: Record<PayoutRequestStatus, 'warning' | 'info' | 'success' | 'default'> = {
+    requested: 'warning',
+    processing: 'info',
+    paid: 'success',
+    rejected: 'default',
+};
+
+const PAYOUT_ACTION_LABEL: Record<PayoutAction, string> = {
+    processing: 'Mark processing',
+    paid: 'Mark paid',
+    rejected: 'Reject',
+};
+
+const Payouts = () => {
+    const [requests, setRequests] = useState<PayoutRequest[]>([]);
+    const [filter, setFilter] = useState<PayoutRequestStatus | 'all'>('requested');
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState<string | null>(null);
+    const [notes, setNotes] = useState<Record<string, string>>({});
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        try {
+            setRequests(await listPayouts(filter === 'all' ? undefined : filter));
+        } catch (e) {
+            makeToast('Could not load payout requests.', 'error', getErrorMessage(e));
+        } finally {
+            setLoading(false);
+        }
+    }, [filter]);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    const apply = async (request: PayoutRequest, action: PayoutAction) => {
+        // Rejecting releases the hold back to the creator's ledger and marking
+        // paid is irreversible, so both are confirmed; 'processing' is not.
+        if (action !== 'processing') {
+            const message =
+                action === 'rejected'
+                    ? `Reject ${formatCents(request.amount_cents)} for ${request.display_name}? The hold is credited back to their balance.`
+                    : `Mark ${formatCents(request.amount_cents)} for ${request.display_name} as paid? This cannot be undone.`;
+            try {
+                await Confirmation.show({
+                    title: 'Are you sure?',
+                    message,
+                    actions: { confirm: { title: action === 'rejected' ? 'Reject' : 'Mark paid' } },
+                });
+            } catch {
+                return;
+            }
+        }
+
+        setBusy(request.id);
+        try {
+            const result = await resolvePayout(request.id, action, notes[request.id] ?? '');
+            if (result === 'ok') {
+                makeToast(`Payout ${action}.`, 'success');
+                await load();
+            } else if (result === 'already_paid') {
+                makeToast('Already paid — reversing it would pay the hold twice.', 'error');
+            } else if (result === 'unchanged') {
+                makeToast('Already in that state.', 'info');
+            } else if (result === 'forbidden') {
+                makeToast('Admin access required.', 'error');
+            } else {
+                makeToast(`Could not resolve the payout (${result}).`, 'error');
+            }
+        } finally {
+            setBusy(null);
+        }
+    };
+
+    const openTotal = requests.filter((request) => isOpen(request.status)).reduce((sum, r) => sum + r.amount_cents, 0);
+
+    return (
+        <Stack sx={{ gap: 1.5 }}>
+            <Typography variant="body2" color="text.secondary">
+                Disbursement happens in your payment provider. Marking paid only records it here; rejecting credits the
+                hold back to the creator.
+            </Typography>
+
+            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <ToggleButtonGroup size="small" exclusive value={filter} onChange={(_, v) => v && setFilter(v)}>
+                    <ToggleButton value="requested" sx={{ textTransform: 'none' }}>
+                        Requested
+                    </ToggleButton>
+                    <ToggleButton value="processing" sx={{ textTransform: 'none' }}>
+                        Processing
+                    </ToggleButton>
+                    <ToggleButton value="paid" sx={{ textTransform: 'none' }}>
+                        Paid
+                    </ToggleButton>
+                    <ToggleButton value="all" sx={{ textTransform: 'none' }}>
+                        All
+                    </ToggleButton>
+                </ToggleButtonGroup>
+                {openTotal > 0 && <Chip size="small" label={`${formatCents(openTotal)} outstanding`} />}
+            </Stack>
+
+            {loading && <LoadingPlaceholder />}
+
+            {!loading && requests.length === 0 && (
+                <Typography variant="body2" color="text.secondary">
+                    No payout requests.
+                </Typography>
+            )}
+
+            {!loading &&
+                requests.map((request) => (
+                    <Stack
+                        key={request.id}
+                        sx={{ gap: 0.75, p: 1.5, borderRadius: 2, border: '1px solid rgba(255,255,255,0.08)' }}
+                    >
+                        <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1 }}>
+                            <Typography sx={{ fontWeight: 700, flexGrow: 1 }} noWrap>
+                                {request.display_name}
+                            </Typography>
+                            <Typography sx={{ fontWeight: 900 }}>{formatCents(request.amount_cents)}</Typography>
+                            <Chip size="small" label={request.status} color={PAYOUT_STATUS_COLOR[request.status]} />
+                        </Stack>
+                        <Typography variant="caption" color="text.secondary">
+                            {`${request.payout_email ?? 'no payout email on file'} · remaining balance ${formatCents(
+                                request.balance_cents,
+                            )} · requested ${new Date(request.created_at).toLocaleDateString()}`}
+                        </Typography>
+                        {request.note && (
+                            <Typography variant="body2" color="text.secondary">
+                                {request.note}
+                            </Typography>
+                        )}
+                        {!request.payout_email && isOpen(request.status) && (
+                            <Typography variant="caption" color="warning.main">
+                                No payout email — collect one from the creator before paying.
+                            </Typography>
+                        )}
+                        {isOpen(request.status) && (
+                            <TextField
+                                size="small"
+                                label="Note (stored on the request)"
+                                value={notes[request.id] ?? ''}
+                                onChange={(e) => setNotes((prev) => ({ ...prev, [request.id]: e.target.value }))}
+                            />
+                        )}
+                        <Stack sx={{ flexDirection: 'row', gap: 1, mt: 0.5, flexWrap: 'wrap' }}>
+                            {PAYOUT_ACTIONS.filter((action) => canApply(request.status, action)).map((action) => (
+                                <Button
+                                    key={action}
+                                    size="small"
+                                    variant={action === 'paid' ? 'contained' : 'outlined'}
+                                    color={action === 'rejected' ? 'error' : 'primary'}
+                                    disabled={busy === request.id}
+                                    onClick={() => apply(request, action)}
+                                    sx={{ textTransform: 'none' }}
+                                >
+                                    {PAYOUT_ACTION_LABEL[action]}
+                                </Button>
+                            ))}
+                        </Stack>
+                    </Stack>
+                ))}
+        </Stack>
+    );
+};
+
 const AvatarModeration = () => {
     const [reports, setReports] = useState<AvatarReport[]>([]);
     const [loading, setLoading] = useState(true);
@@ -1502,6 +1680,7 @@ const TABS = [
     { label: 'Pricing', render: () => <PricingEditor /> },
     { label: 'Grant Coins', render: () => <GrantCoins /> },
     { label: 'Refunds', render: () => <Refunds /> },
+    { label: 'Payouts', render: () => <Payouts /> },
     { label: 'Campaigns', render: () => <CampaignManager /> },
     { label: 'Analytics', render: () => <Analytics /> },
     { label: 'Feedback', render: () => <FeedbackInbox /> },

@@ -9,6 +9,7 @@
 import { useTheme } from '@mui/material/styles';
 import Stack, { StackProps } from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 export const SplashScreen = ({
     slots,
@@ -25,7 +26,7 @@ export const SplashScreen = ({
             sx={{
                 position: 'relative',
                 minWidth: '100vw',
-                minHeight: '100vh',
+                minHeight: viewportHeight(),
                 justifyContent: 'center',
                 alignItems: 'center',
                 backgroundColor: 'background.default',

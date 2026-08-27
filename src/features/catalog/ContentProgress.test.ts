@@ -13,6 +13,7 @@ import {
     progressRowToEntry,
     resumePosition,
     toProgressWrite,
+    wholeWorkProgressRef,
 } from '@/features/catalog/ContentProgress.ts';
 
 describe('engineProgressRef', () => {
@@ -28,6 +29,18 @@ describe('engineProgressRef', () => {
 
     it('omits the index when the caller has none', () => {
         expect(engineProgressRef(7, 42).chapterIndex).toBeNull();
+    });
+});
+
+describe('wholeWorkProgressRef', () => {
+    it('uses the work id as the chapter id for an undivided format', () => {
+        expect(wholeWorkProgressRef({ contentType: 'book', sourceKind: 'gutenberg', externalId: '1342' })).toEqual({
+            contentType: 'book',
+            sourceKind: 'gutenberg',
+            workExternalId: '1342',
+            chapterExternalId: '1342',
+            chapterIndex: null,
+        });
     });
 });
 

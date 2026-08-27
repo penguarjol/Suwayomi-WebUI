@@ -54,6 +54,7 @@ import { SearchLink } from '@/features/manga/components/details/SearchLink.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { IconBrowser } from '@/assets/icons/IconBrowser.tsx';
 import { IconWebView } from '@/assets/icons/IconWebView.tsx';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 const DetailsWrapper = styled('div')(({ theme }) => ({
     display: 'flex',
@@ -62,7 +63,7 @@ const DetailsWrapper = styled('div')(({ theme }) => ({
     padding: theme.spacing(1),
     [theme.breakpoints.up('md')]: {
         flexBasis: '40%',
-        height: 'calc(100vh - 64px)',
+        height: viewportHeight(64),
         overflowY: 'auto',
     },
 }));

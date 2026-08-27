@@ -23,6 +23,10 @@ import { GET_MANGAS_BASE } from '@/lib/graphql/queries/MangaQuery.ts';
 import { GetMangasBaseQuery, GetMangasBaseQueryVariables } from '@/lib/graphql/generated/graphql.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { useUserLibraryStore } from '@/features/library/services/UserLibrary.ts';
+import { partitionLibraryByMode } from '@/features/library/services/LibraryView.ts';
+import { modeLabel, useContentMode } from '@/features/catalog/ContentMode.ts';
+import { EntityCard } from '@/features/catalog/components/EntityCard.tsx';
+import { detailRouteFor } from '@/features/catalog/ReaderRoute.ts';
 import { ContinueReading } from '@/features/library/components/ContinueReading.tsx';
 import { FollowedCollections } from '@/features/library/components/FollowedCollections.tsx';
 import {
@@ -30,12 +34,13 @@ import {
     AssignCategoriesButton,
     useUserCategories,
 } from '@/features/library/components/LibraryCategories.tsx';
-import { getMangaIdsInCategory, UserCategory } from '@/features/library/services/UserCategories.ts';
+import { CategoryMembership, getCategoryMembership, UserCategory } from '@/features/library/services/UserCategories.ts';
 import { AddToCollectionButton } from '@/features/marketplace/components/AddToCollectionButton.tsx';
 import { useManageMangaLibraryState } from '@/features/manga/hooks/useManageMangaLibraryState.tsx';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
+import { engineRef, refKey } from '@/features/catalog/CatalogRef.ts';
 
 type LibraryManga = GetMangasBaseQuery['mangas']['nodes'][number];
 
@@ -86,7 +91,9 @@ const MyLibraryCard = ({ manga, categories }: { manga: LibraryManga; categories:
                 >
                     <FavoriteIcon fontSize="small" />
                 </IconButton>
-                {categories.length > 0 && <AssignCategoriesButton mangaId={manga.id} categories={categories} />}
+                {categories.length > 0 && (
+                    <AssignCategoriesButton entryRef={engineRef(manga.id)} categories={categories} />
+                )}
                 <Box sx={{ position: 'absolute', bottom: 6, right: 6 }}>
                     <AddToCollectionButton mangaId={manga.id} mangaTitle={manga.title} />
                 </Box>
@@ -174,10 +181,15 @@ export function MyLibrary() {
     const { t } = useTranslation();
     useAppTitle('Nexus Reads');
 
-    const favoriteIds = useUserLibraryStore((state) => state.favoriteIds);
+    const entries = useUserLibraryStore((state) => state.entries);
     const favoriteTitles = useUserLibraryStore((state) => state.favoriteTitles);
     const loaded = useUserLibraryStore((state) => state.loaded);
     const loadLibrary = useUserLibraryStore((state) => state.load);
+    const mode = useContentMode((state) => state.mode);
+
+    // The mode is a lens over the same library, not a second library: hidden
+    // entries are still there, and switching back reveals them unchanged.
+    const { engineIds: favoriteIds, others } = useMemo(() => partitionLibraryByMode(entries, mode), [entries, mode]);
     const { categories, refresh: refreshCategories } = useUserCategories();
 
     // Re-sync from Supabase whenever the library is opened, so it reflects the
@@ -187,17 +199,24 @@ export function MyLibrary() {
     }, [loadLibrary]);
 
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-    const [categoryMangaIds, setCategoryMangaIds] = useState<number[] | null>(null);
+    // null means "All"; a category filters every format, keyed by catalog ref.
+    const [membership, setMembership] = useState<CategoryMembership | null>(null);
+    const categoryMangaIds = membership?.engineIds ?? null;
 
     useEffect(() => {
         if (selectedCategory === null) {
-            setCategoryMangaIds(null);
+            setMembership(null);
             return;
         }
-        getMangaIdsInCategory(selectedCategory)
-            .then(setCategoryMangaIds)
-            .catch(() => setCategoryMangaIds([]));
+        getCategoryMembership(selectedCategory)
+            .then(setMembership)
+            .catch(() => setMembership({ engineIds: [], refKeys: new Set() }));
     }, [selectedCategory]);
+
+    const visibleOthers = useMemo(() => {
+        if (!membership) return others;
+        return others.filter((entry) => membership.refKeys.has(refKey(entry.ref)));
+    }, [others, membership]);
 
     const { data, loading } = requestManager.useGetMangas<GetMangasBaseQuery, GetMangasBaseQueryVariables>(
         GET_MANGAS_BASE,
@@ -224,11 +243,11 @@ export function MyLibrary() {
         return <LoadingPlaceholder />;
     }
 
-    if (favoriteIds.length === 0) {
+    if (favoriteIds.length === 0 && others.length === 0) {
         return (
             <Stack
                 sx={{
-                    minHeight: '60vh',
+                    minHeight: '60dvh',
                     alignItems: 'center',
                     justifyContent: 'center',
                     textAlign: 'center',
@@ -241,16 +260,18 @@ export function MyLibrary() {
                     {t('library.error.label.empty')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360 }}>
-                    {t('library.info.label.add_to_library_hint')}
+                    {mode === 'all'
+                        ? t('library.info.label.add_to_library_hint')
+                        : `Nothing here in ${modeLabel(mode)}. Switch modes in the app bar to see the rest of your library.`}
                 </Typography>
                 <Button
                     component={Link}
-                    to={AppRoutes.browse.path()}
+                    to={mode === 'books' ? AppRoutes.books.path() : AppRoutes.browse.path()}
                     variant="contained"
                     startIcon={<ExploreIcon />}
                     sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, mt: 1 }}
                 >
-                    {t('global.label.browse')}
+                    {mode === 'books' ? 'Find books' : t('global.label.browse')}
                 </Button>
             </Stack>
         );
@@ -265,7 +286,7 @@ export function MyLibrary() {
                     {t('library.title')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                    {mangas.length + unavailableIds.length}
+                    {mangas.length + unavailableIds.length + visibleOthers.length}
                 </Typography>
             </Stack>
             <CategoryBar
@@ -290,8 +311,25 @@ export function MyLibrary() {
                 {unavailableIds.map((mangaId) => (
                     <UnavailableLibraryCard key={mangaId} mangaId={mangaId} title={favoriteTitles[mangaId] ?? null} />
                 ))}
+                {[...visibleOthers].reverse().map((entry) => (
+                    <Box key={refKey(entry.ref)} sx={{ position: 'relative' }}>
+                        <EntityCard
+                            title={entry.title ?? 'Untitled'}
+                            to={detailRouteFor(entry.ref)}
+                            coverUrl={entry.thumbnailUrl}
+                            contentType={entry.ref.contentType}
+                            showFormatBadge
+                            width="100%"
+                        />
+                        {categories.length > 0 && (
+                            <Box sx={{ position: 'absolute', top: 0, right: 0 }}>
+                                <AssignCategoriesButton entryRef={entry.ref} categories={categories} />
+                            </Box>
+                        )}
+                    </Box>
+                ))}
             </Box>
-            {!mangas.length && !unavailableIds.length && (
+            {!mangas.length && !unavailableIds.length && !visibleOthers.length && (
                 <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
                     Nothing in this category yet.
                 </Typography>

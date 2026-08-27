@@ -1,2 +1,4 @@
 .eslintrc.cjs
 src/lib/graphql/generated
+# Static assets, not part of any tsconfig (the push service worker lives here).
+public

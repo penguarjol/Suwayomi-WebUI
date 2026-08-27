@@ -20,6 +20,8 @@ import { StickerText } from '@/features/stickers/components/StickerText.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { makeToast } from '@/base/utils/Toast.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
+import { scrollBehavior } from '@/features/theme/ReducedMotion.tsx';
 
 export const ChatRoom = () => {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -50,7 +52,7 @@ export const ChatRoom = () => {
     }, []);
 
     useEffect(() => {
-        endRef.current?.scrollIntoView({ behavior: 'smooth' });
+        endRef.current?.scrollIntoView({ behavior: scrollBehavior() });
     }, [messages.length]);
 
     const send = async () => {
@@ -75,7 +77,7 @@ export const ChatRoom = () => {
     if (loading) return <LoadingPlaceholder />;
 
     return (
-        <Stack sx={{ height: 'calc(100vh - 220px)', minHeight: 360 }}>
+        <Stack sx={{ height: viewportHeight(220), minHeight: 360 }}>
             <Stack sx={{ flexGrow: 1, overflowY: 'auto', gap: 1, p: 1 }}>
                 {messages.map((message) => (
                     <Box key={message.id}>

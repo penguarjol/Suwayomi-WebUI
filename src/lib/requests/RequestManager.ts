@@ -35,6 +35,7 @@ import { BaseClient } from '@/lib/requests/client/BaseClient.ts';
 import {
     CategoryOrderBy,
     ChapterConditionInput,
+    ChapterFilterInput,
     ChapterOrderBy,
     CheckForServerUpdatesQuery,
     CheckForServerUpdatesQueryVariables,
@@ -3030,9 +3031,15 @@ export class RequestManager {
         );
     }
 
+    /**
+     * @param filter scopes the feed. Callers pass the current user's manga ids;
+     *  the engine's `inLibrary` flag is shared across accounts and would leak
+     *  other users' series (see features/updates/UpdatesFeed.ts).
+     */
     public useGetRecentlyUpdatedChapters(
         initialPages: number = 1,
         options?: QueryHookOptions<GetChaptersUpdatesQuery, GetChaptersUpdatesQueryVariables>,
+        filter: ChapterFilterInput = { inLibrary: { equalTo: true } },
     ): AbortableApolloUseQueryResponse<GetChaptersUpdatesQuery, GetChaptersUpdatesQueryVariables> {
         const PAGE_SIZE = 50;
         const CACHE_KEY = 'useGetRecentlyUpdatedChapters';
@@ -3043,7 +3050,7 @@ export class RequestManager {
         const result = this.useGetChapters<GetChaptersUpdatesQuery, GetChaptersUpdatesQueryVariables>(
             GET_CHAPTERS_UPDATES,
             {
-                filter: { inLibrary: { equalTo: true } },
+                filter,
                 order: [
                     { by: ChapterOrderBy.FetchedAt, byType: SortOrder.Desc },
                     { by: ChapterOrderBy.SourceOrder, byType: SortOrder.Desc },

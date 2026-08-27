@@ -11,15 +11,12 @@ import { useTranslation } from 'react-i18next';
 import List from '@mui/material/List';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import ListAltIcon from '@mui/icons-material/ListAlt';
 import Divider from '@mui/material/Divider';
-import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { ListItemLink } from '@/base/components/lists/ListItemLink.tsx';
 import { NAVIGATION_BAR_ITEMS } from '@/features/navigation-bar/NavigationBar.constants.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { NavigationBarUtil } from '@/features/navigation-bar/NavigationBar.util.ts';
 import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
-import { NavbarItem, NavBarItemMoreGroup } from '@/features/navigation-bar/NavigationBar.types.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { useBillingStore } from '@/features/billing/Billing.ts';
 
@@ -45,22 +42,12 @@ export const More = () => {
 
     const hiddenNavBarItemsByMoreGroup = Object.groupBy(hiddenNavBarItems, (item) => item.moreGroup);
 
-    const hiddenItemsMoreGroup = [
-        ...(hiddenNavBarItemsByMoreGroup[NavBarItemMoreGroup.HIDDEN_ITEM] ?? []),
-        {
-            path: AppRoutes.settings.childRoutes.categories.path,
-            title: 'category.title.category_other',
-            SelectedIconComponent: ListAltIcon,
-            IconComponent: ListAltIcon,
-            show: 'both',
-            moreGroup: NavBarItemMoreGroup.HIDDEN_ITEM,
-        },
-    ] satisfies NavbarItem[];
-
-    const finalHiddenNavBarItemsByGroup: typeof hiddenNavBarItemsByMoreGroup = {
-        ...hiddenNavBarItemsByMoreGroup,
-        [NavBarItemMoreGroup.HIDDEN_ITEM]: hiddenItemsMoreGroup,
-    };
+    // Engine categories are deliberately not listed here. Their data is global to
+    // the deployment, so presenting them as "your categories" showed one user
+    // another user's shelves. Per-user categories live on the Library screen; the
+    // engine screen stays reachable from admin Library settings, where it governs
+    // global-update and auto-download inclusion.
+    const finalHiddenNavBarItemsByGroup = hiddenNavBarItemsByMoreGroup;
 
     return (
         <List sx={{ p: 0 }}>

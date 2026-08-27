@@ -39,6 +39,7 @@ import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { Tracker, TrackerIdInfo, TTrackerBind } from '@/features/tracker/Tracker.types.ts';
 import { CustomButtonIcon } from '@/base/components/buttons/CustomButtonIcon.tsx';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 const TrackButton = ({
     mangaId,
@@ -213,7 +214,7 @@ export const TrackerSearch = ({
                 dividers
                 sx={{
                     padding: DIALOG_PADDING,
-                    height: '100vh',
+                    height: viewportHeight(),
                     ...applyStyles(hasNoResults || hasError, { position: 'relative' }),
                 }}
             >

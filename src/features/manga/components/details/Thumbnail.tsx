@@ -20,6 +20,7 @@ import { MANGA_COVER_ASPECT_RATIO } from '@/features/manga/Manga.constants.ts';
 import { MangaThumbnailInfo } from '@/features/manga/Manga.types.ts';
 import { useAppThemeContext } from '@/features/theme/AppThemeContext.tsx';
 import { TAppThemeContext } from '@/features/theme/AppTheme.types.ts';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 export const Thumbnail = ({
     manga,
@@ -133,7 +134,7 @@ export const Thumbnail = ({
             <Modal {...bindPopover(popupState)} sx={{ outline: 0 }}>
                 <Stack
                     onClick={() => popupState.close()}
-                    sx={{ height: '100vh', p: 2, outline: 0, justifyContent: 'center', alignItems: 'center' }}
+                    sx={{ height: viewportHeight(), p: 2, outline: 0, justifyContent: 'center', alignItems: 'center' }}
                 >
                     <SpinnerImage
                         src={Mangas.getThumbnailUrl(manga)}

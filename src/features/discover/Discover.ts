@@ -16,6 +16,8 @@ export interface DiscoverMangaRank {
     readers?: number;
     chapters_read?: number;
     score?: number;
+    avg_rating?: number;
+    review_count?: number;
 }
 
 function sinceFor(window: TrendingWindow): string | null {
@@ -40,7 +42,15 @@ async function rpcRanks(fn: string, args: Record<string, unknown>): Promise<Disc
         if (error) throw error;
         const value = (data ?? []).map(
             (
-                row: { manga_id: number; rank?: number; readers?: number; chapters_read?: number; score?: number },
+                row: {
+                    manga_id: number;
+                    rank?: number;
+                    readers?: number;
+                    chapters_read?: number;
+                    score?: number;
+                    avg_rating?: number;
+                    review_count?: number;
+                },
                 index: number,
             ) => ({
                 manga_id: Number(row.manga_id),
@@ -48,6 +58,8 @@ async function rpcRanks(fn: string, args: Record<string, unknown>): Promise<Disc
                 readers: row.readers == null ? undefined : Number(row.readers),
                 chapters_read: row.chapters_read == null ? undefined : Number(row.chapters_read),
                 score: row.score == null ? undefined : Number(row.score),
+                avg_rating: row.avg_rating == null ? undefined : Number(row.avg_rating),
+                review_count: row.review_count == null ? undefined : Number(row.review_count),
             }),
         );
         rankCache.set(key, { value, expires: Date.now() + RANK_TTL_MS });
@@ -76,3 +88,13 @@ export const getTrendingWindowIds = (window: TrendingWindow, limit = 12): Promis
 export const getRisingIds = (limit = 12): Promise<number[]> => rpcIds('rising_manga', { p_limit: limit });
 
 export const getPopularReadingIds = (limit = 12): Promise<number[]> => rpcIds('popular_reading', { p_limit: limit });
+
+/**
+ * Minimum ratings before a title may be called "top rated". One five-star review
+ * is noise, and trivially self-dealt by a creator. The rail self-hides while no
+ * title clears the bar, which is the honest early-catalog behaviour.
+ */
+export const TOP_RATED_MIN_REVIEWS = 2;
+
+export const getTopRatedRanks = (limit = 12, minReviews = TOP_RATED_MIN_REVIEWS): Promise<DiscoverMangaRank[]> =>
+    rpcRanks('top_rated_manga', { p_limit: limit, p_min_reviews: minReviews });

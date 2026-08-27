@@ -33,6 +33,7 @@ import { getOptionForDirection } from '@/features/theme/services/ThemeCreator.ts
 import { READING_DIRECTION_TO_THEME_DIRECTION } from '@/features/reader/settings/ReaderSettings.constants.tsx';
 import { coerceIn } from '@/lib/HelperFunctions.ts';
 import { NavbarContextType } from '@/features/navigation-bar/NavigationBar.types.ts';
+import { STABLE_VIEWPORT_HEIGHT, stableViewportHeight } from '@/base/utils/Viewport.ts';
 
 type CSSObject = ReturnType<Theme['applyStyles']>;
 
@@ -76,10 +77,10 @@ export const getImagePlaceholderStyling = (
 
     const setReaderWidth = getSetReaderWidth(readerWidth, pageScaleMode);
     const fullWidth = getMaxWidth(`${Math.min(100, setReaderWidth ?? OVER_9000)}vw`);
-    const fullHeight = `calc(100vh - ${heightOffset}px)`;
+    const fullHeight = stableViewportHeight(heightOffset);
 
     const DEFAULT_SINGLE_PAGE_WIDTH = isTabletWidth ? fullWidth : getDesktopWidth(40, setReaderWidth);
-    const DEFAULT_SINGLE_PAGE_HEIGHT = isTabletWidth ? fullHeight : '85vh';
+    const DEFAULT_SINGLE_PAGE_HEIGHT = isTabletWidth ? fullHeight : '85svh';
 
     const READING_MODE_TO_PLACEHOLDER_SIZE: Record<ReadingMode, { minWidth: string; minHeight: string }> = {
         [ReadingMode.SINGLE_PAGE]: { minWidth: DEFAULT_SINGLE_PAGE_WIDTH, minHeight: DEFAULT_SINGLE_PAGE_HEIGHT },
@@ -89,7 +90,7 @@ export const getImagePlaceholderStyling = (
         },
         [ReadingMode.CONTINUOUS_VERTICAL]: {
             minWidth: DEFAULT_SINGLE_PAGE_WIDTH,
-            minHeight: '100vh',
+            minHeight: STABLE_VIEWPORT_HEIGHT,
         },
         [ReadingMode.CONTINUOUS_HORIZONTAL]: {
             minWidth: DEFAULT_SINGLE_PAGE_WIDTH,
@@ -97,7 +98,7 @@ export const getImagePlaceholderStyling = (
         },
         [ReadingMode.WEBTOON]: {
             minWidth: DEFAULT_SINGLE_PAGE_WIDTH,
-            minHeight: '100vh',
+            minHeight: STABLE_VIEWPORT_HEIGHT,
         },
     };
     const defaultStyling = {
@@ -121,7 +122,7 @@ export const getImagePlaceholderStyling = (
                 ...applyStyles(shouldStretchPage, {
                     minHeight: fullHeight,
                     ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
-                        minHeight: '100vh',
+                        minHeight: STABLE_VIEWPORT_HEIGHT,
                     }),
                 }),
             };
@@ -132,7 +133,7 @@ export const getImagePlaceholderStyling = (
                     minWidth: minWidthForStretch,
                     minHeight: fullHeight,
                     ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
-                        minHeight: '100vh',
+                        minHeight: STABLE_VIEWPORT_HEIGHT,
                     }),
                 }),
             };
@@ -157,7 +158,7 @@ const getReaderDimensionStyling = (
     heightOffset: number,
 ): CSSObject => {
     const fullWidth = `calc((100vw - ${widthOffset}px) * ${widthPercentage})`;
-    const fullHeight = `calc(100vh - ${heightOffset}px)`;
+    const fullHeight = stableViewportHeight(heightOffset);
 
     switch (pageScaleMode) {
         case ReaderPageScaleMode.WIDTH:

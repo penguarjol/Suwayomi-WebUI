@@ -29,6 +29,8 @@ import { NAVIGATION_BAR_ITEMS } from '@/features/navigation-bar/NavigationBar.co
 import { NavigationBarUtil } from '@/features/navigation-bar/NavigationBar.util.ts';
 import { TokenBalanceChip } from '@/features/billing/components/TokenBalanceChip.tsx';
 import { useBillingStore } from '@/features/billing/Billing.ts';
+import { ModeSwitcher } from '@/features/catalog/components/ModeSwitcher.tsx';
+import { modeAppliesTo } from '@/features/catalog/ContentMode.ts';
 
 export function DefaultNavBar() {
     const { title, action, override, isCollapsed, setIsCollapsed, setAppBarHeight, navBarWidth, setNavBarWidth } =
@@ -175,6 +177,7 @@ export function DefaultNavBar() {
                                 ? 'NEXUS READS'
                                 : title}
                         </Typography>
+                        {modeAppliesTo(pathname) && <ModeSwitcher />}
                         <TokenBalanceChip />
                         {action}
                     </Stack>

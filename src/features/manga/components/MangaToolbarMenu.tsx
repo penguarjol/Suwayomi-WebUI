@@ -18,10 +18,11 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { AwaitableComponent } from 'awaitable-component';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { MangaType } from '@/lib/graphql/generated/graphql.ts';
-import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
+import { AssignCategoriesDialog, useUserCategories } from '@/features/library/components/LibraryCategories.tsx';
+import { useUserLibraryStore } from '@/features/library/services/UserLibrary.ts';
+import { engineRef } from '@/features/catalog/CatalogRef.ts';
 
 interface IProps {
     manga: Pick<MangaType, 'id' | 'inLibrary' | 'sourceId' | 'title'>;
@@ -41,9 +42,12 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
         setAnchorEl(null);
     };
 
-    const openCategorySelection = () => {
-        AwaitableComponent.show(CategorySelect, { mangaId: manga.id });
-    };
+    // Categories are per-user (see LibraryCategories), so the control follows
+    // this user's library membership rather than the engine's shared flag.
+    const inMyLibrary = useUserLibraryStore((state) => state.favoriteIds.includes(manga.id));
+    const { categories } = useUserCategories();
+    const [categoryDialogOpen, setCategoryDialogOpen] = React.useState(false);
+    const openCategorySelection = () => setCategoryDialogOpen(true);
 
     return (
         <>
@@ -60,7 +64,7 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                             <Refresh />
                         </IconButton>
                     </CustomTooltip>
-                    {manga.inLibrary && (
+                    {inMyLibrary && (
                         <CustomTooltip title={t('manga.label.edit_categories')}>
                             <IconButton
                                 onClick={() => {
@@ -107,7 +111,7 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                             </ListItemIcon>
                             <ListItemText>{t('manga.label.reload_from_source')}</ListItemText>
                         </MenuItem>
-                        {manga.inLibrary && [
+                        {inMyLibrary && [
                             <MenuItem
                                 key="categories"
                                 onClick={() => {
@@ -124,6 +128,12 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                     </Menu>
                 </>
             )}
+            <AssignCategoriesDialog
+                open={categoryDialogOpen}
+                entryRef={engineRef(manga.id)}
+                categories={categories}
+                onClose={() => setCategoryDialogOpen(false)}
+            />
         </>
     );
 };

@@ -11,6 +11,7 @@ import { ComponentProps, useMemo } from 'react';
 import Box from '@mui/material/Box';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { GroupedVirtuosoPersisted } from '@/lib/virtuoso/Component/GroupedVirtuosoPersisted.tsx';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
 
 const StickyVirtuosoHeaderWithOffset =
     (topOffset: number) =>
@@ -42,7 +43,9 @@ export const StyledGroupedVirtuoso = ({
             }}
             style={{
                 ...style,
-                height: `calc(100vh - ${heightToSubtract}px - ${appBarHeight}px - ${bottomBarHeight}px - ${!bottomBarHeight ? 'env(safe-area-inset-bottom)' : '0px'})`,
+                height: viewportHeight(
+                    `${heightToSubtract}px - ${appBarHeight}px - ${bottomBarHeight}px - ${!bottomBarHeight ? 'env(safe-area-inset-bottom)' : '0px'}`,
+                ),
             }}
         />
     );

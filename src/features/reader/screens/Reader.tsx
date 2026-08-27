@@ -46,6 +46,7 @@ import {
 } from '@/features/reader/stores/ReaderStore.ts';
 
 import { ReaderAutoScroll } from '@/features/reader/auto-scroll/ReaderAutoScroll.tsx';
+import { stableViewportHeight } from '@/base/utils/Viewport.ts';
 
 const BaseReader = ({
     setOverride,
@@ -178,7 +179,7 @@ const BaseReader = ({
                                 top: 0,
                                 left: 0,
                                 width: '100vw',
-                                height: '100vh',
+                                height: stableViewportHeight(),
                                 background: 'transparent',
                             }}
                         />
@@ -365,7 +366,7 @@ const BaseReader = ({
         return (
             <Box
                 sx={{
-                    height: '100vh',
+                    height: stableViewportHeight(),
                     width: '100vw',
                     display: 'grid',
                     placeItems: 'center',
@@ -393,7 +394,7 @@ const BaseReader = ({
                 minWidth: `calc(100vw - ${effectiveNavBarWidth}px)`,
                 maxWidth: `calc(100vw - ${effectiveNavBarWidth}px)`,
                 width: `calc(100vw - ${effectiveNavBarWidth}px)`,
-                height: `100vh`,
+                height: stableViewportHeight(),
                 marginLeft: `${effectiveNavBarWidth}px`,
                 transition: (theme) =>
                     `width 0.${theme.transitions.duration.shortest}s, margin-left 0.${theme.transitions.duration.shortest}s, max-width 0.${theme.transitions.duration.shortest}s`,

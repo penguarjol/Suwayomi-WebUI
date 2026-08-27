@@ -39,6 +39,7 @@ import {
 } from '@/features/reader/stores/ReaderStore.ts';
 import { ReaderComments } from '@/features/reader/viewer/components/ReaderComments.tsx';
 import { AdSlot } from '@/features/ads/AdSlot.tsx';
+import { stableViewportHeight } from '@/base/utils/Viewport.ts';
 
 const ChapterInfo = ({
     title,
@@ -143,12 +144,12 @@ const BaseReaderTransitionPage = ({
                     ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
                         left: 0,
                         maxWidth: `calc(100vw - ${scrollbar.ySize}px - ${readerNavBarWidth}px)`,
-                        minHeight: `calc(100vh - ${scrollbar.xSize}px)`,
+                        minHeight: stableViewportHeight(scrollbar.xSize),
                     }),
                     ...applyStyles(readingMode === ReadingMode.CONTINUOUS_HORIZONTAL, {
                         top: 0,
                         minWidth: `calc(100vw - ${scrollbar.ySize}px - ${readerNavBarWidth}px)`,
-                        maxHeight: `calc(100vh - ${scrollbar.xSize}px)`,
+                        maxHeight: stableViewportHeight(scrollbar.xSize),
                     }),
                 }),
             }}

@@ -33,7 +33,8 @@ export interface EntityCardProps {
     showFormatBadge?: boolean;
     /** Rendered over the cover, e.g. an unread-count or Fast Pass marker. */
     overlay?: ReactNode;
-    width?: number;
+    /** A number for a rail's fixed card, `'100%'` inside a grid. */
+    width?: number | string;
 }
 
 const FORMAT_LABELS: Record<ContentType, string> = {

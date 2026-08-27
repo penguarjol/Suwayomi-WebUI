@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { supabase } from '@/lib/SupabaseClient.ts';
 import { track } from '@/features/analytics/Analytics.ts';
 import { DEFAULT_PURCHASE_POLICY, type PurchasePolicy } from '@/features/billing/PaymentRouter.ts';
+import { apiFetch } from '@/lib/requests/client/ApiFetch.ts';
 
 /**
  * Nexus Reads billing (tokens "Coins" + Fast Pass paywall).
@@ -251,7 +252,7 @@ export const useBillingStore = create<BillingStore>((set, get) => ({
         // Channel-aware purchase policy + master payments switch are server-owned
         // (Gatekeeper, ADR-0008/0011).
         try {
-            const res = await fetch('/api/saas/config');
+            const res = await apiFetch('/api/saas/config');
             if (res.ok) {
                 const json = await res.json();
                 if (json?.purchasePolicy) set({ purchasePolicy: json.purchasePolicy as PurchasePolicy });
@@ -357,14 +358,9 @@ export async function claimPremiumBonus(): Promise<string> {
 export async function startCheckout(productId: string): Promise<{ url?: string; error?: string }> {
     try {
         track('checkout_start', { product: productId });
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        const res = await fetch('/api/saas/checkout', {
+        const res = await apiFetch('/api/saas/checkout', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId }),
         });
         if (!res.ok) {
@@ -432,14 +428,9 @@ export function openWebStore(): void {
  */
 export async function openBillingPortal(): Promise<{ ok: boolean; error?: string }> {
     try {
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        const res = await fetch('/api/saas/billing-portal', {
+        const res = await apiFetch('/api/saas/billing-portal', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
+            headers: { 'Content-Type': 'application/json' },
         });
         if (!res.ok) {
             if (res.status === 400) return { ok: false, error: 'no_customer' };

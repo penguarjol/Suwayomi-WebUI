@@ -8,6 +8,7 @@
 
 import { supabase } from '@/lib/SupabaseClient.ts';
 import { optimizeBatch } from '@/features/originals/imageOptimize.ts';
+import { apiFetch } from '@/lib/requests/client/ApiFetch.ts';
 
 export interface Creator {
     id: string;
@@ -358,10 +359,7 @@ export async function fetchOriginalPage(
     chapterId: string,
     position: number,
 ): Promise<{ url: string | null; status: number }> {
-    const token = (await supabase.auth.getSession()).data.session?.access_token;
-    const res = await fetch(`/api/originals/chapter/${chapterId}/page/${position}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
+    const res = await apiFetch(`/api/originals/chapter/${chapterId}/page/${position}`);
     if (!res.ok) return { url: null, status: res.status };
     const blob = await res.blob();
     return { url: URL.createObjectURL(blob), status: 200 };

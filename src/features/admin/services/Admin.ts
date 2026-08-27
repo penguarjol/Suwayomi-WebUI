@@ -7,6 +7,7 @@
  */
 
 import { supabase } from '@/lib/SupabaseClient.ts';
+import { apiFetch } from '@/lib/requests/client/ApiFetch.ts';
 
 /**
  * Admin operations (ADR-0003). Writes are RLS-protected: only profiles with
@@ -152,11 +153,9 @@ export const Admin = {
 
     /** Refund the actual card charge via Stripe (Gatekeeper, admin-gated). */
     async stripeRefund(paymentIntent: string): Promise<{ ok: boolean; error?: string }> {
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        const res = await fetch('/api/saas/admin/stripe-refund', {
+        const res = await apiFetch('/api/saas/admin/stripe-refund', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ paymentIntent }),
         });
         if (res.ok) return { ok: true };

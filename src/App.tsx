@@ -35,6 +35,7 @@ import { ReactRouter } from '@/lib/react-router/ReactRouter.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { useUserLibraryStore } from '@/features/library/services/UserLibrary.ts';
 import { useBillingStore } from '@/features/billing/Billing.ts';
+import { useContentMode } from '@/features/catalog/ContentMode.ts';
 import { PaywallDialog } from '@/features/billing/components/PaywallDialog.tsx';
 import { PremiumUpsellDialog } from '@/features/billing/components/PremiumUpsellDialog.tsx';
 import { LegalGate, LegalFooter } from '@/features/legal/Legal.tsx';
@@ -43,6 +44,8 @@ import { CampaignLoginDialog } from '@/features/campaigns/components/CampaignLog
 import { InstallPrompt } from '@/features/pwa/InstallPrompt.tsx';
 import { SourceSetupWizard } from '@/features/source/components/SourceSetupWizard.tsx';
 import { SupportPrompt } from '@/features/feedback/components/SupportPrompt.tsx';
+import { viewportHeight } from '@/base/utils/Viewport.ts';
+import { ReducedMotionStyles } from '@/features/theme/ReducedMotion.tsx';
 
 const { Browse } = loadable(() => import('@/features/browse/screens/Browse.tsx'), lazyLoadFallback);
 const { DownloadQueue } = loadable(() => import('@/features/downloads/screens/DownloadQueue.tsx'), lazyLoadFallback);
@@ -120,6 +123,9 @@ const { GlobalReaderSettings } = loadable(
 const { More } = loadable(() => import('@/features/settings/screens/More.tsx'), lazyLoadFallback);
 const { Reader } = loadable(() => import('@/features/reader/screens/Reader.tsx'), lazyLoadFallback);
 const { HistorySettings } = loadable(() => import('@/features/history/screens/HistorySettings.tsx'), lazyLoadFallback);
+const { ContentReader } = loadable(() => import('@/features/catalog/screens/ContentReader.tsx'), lazyLoadFallback);
+const { BookDetail } = loadable(() => import('@/features/books/screens/BookDetail.tsx'), lazyLoadFallback);
+const { Books } = loadable(() => import('@/features/books/screens/Books.tsx'), lazyLoadFallback);
 
 if (import.meta.env.DEV) {
     // Adds messages only in a dev environment
@@ -151,6 +157,7 @@ const InitialBackgroundRequests = () => {
         // Load per-user library + billing profile (Supabase + RLS) once on startup.
         useUserLibraryStore.getState().load().catch(defaultPromiseErrorHandler('App::loadUserLibrary'));
         useBillingStore.getState().loadProfile().catch(defaultPromiseErrorHandler('App::loadBillingProfile'));
+        useContentMode.getState().load().catch(defaultPromiseErrorHandler('App::loadContentMode'));
 
         // Initialize RevenueCat if on native platform
         if (Capacitor.isNativePlatform()) {
@@ -221,7 +228,7 @@ const MainApp = () => {
             id="appMainContainer"
             component="main"
             sx={{
-                minHeight: `calc(100vh - ${appBarHeight + bottomBarHeight}px)`,
+                minHeight: viewportHeight(appBarHeight + bottomBarHeight),
                 width: `calc(100vw - (100vw - 100%) - ${navBarWidth}px)`,
                 minWidth: `calc(100vw - (100vw - 100%) - ${navBarWidth}px)`,
                 maxWidth: `calc(100vw - (100vw - 100%) - ${navBarWidth}px)`,
@@ -315,6 +322,8 @@ const MainApp = () => {
                         <Route path={AppRoutes.earn.match} element={<EarnCoins />} />
                         <Route path={AppRoutes.marketplace.match} element={<Marketplace />} />
                         <Route path={AppRoutes.collection.match} element={<CollectionDetail />} />
+                        <Route path={AppRoutes.books.match} element={<Books />} />
+                        <Route path={AppRoutes.bookDetail.match} element={<BookDetail />} />
                         <Route path={AppRoutes.originals.match} element={<Originals />} />
                         <Route path={AppRoutes.originalWork.match} element={<OriginalWork />} />
                         <Route path={AppRoutes.originalReader.match} element={<OriginalReader />} />
@@ -347,6 +356,17 @@ const ReaderApp = () => (
     </ErrorBoundary>
 );
 
+/* Chromeless like the manga reader: text fills the viewport. */
+const TextReaderApp = () => (
+    <ErrorBoundary>
+        <Routes>
+            <Route element={<PrivateRoutes />}>
+                <Route path={AppRoutes.matchAll.match} element={<ContentReader />} />
+            </Route>
+        </Routes>
+    </ErrorBoundary>
+);
+
 export const App: React.FC = () => (
     <AppContext>
         <ScrollToTop />
@@ -365,14 +385,16 @@ export const App: React.FC = () => (
             <LegalGate />
 
             <CssBaseline enableColorScheme />
+            <ReducedMotionStyles />
 
             <Box sx={{ display: 'flex' }}>
-                <Box sx={{ flexShrink: 0, position: 'relative', height: '100vh' }}>
+                <Box sx={{ flexShrink: 0, position: 'relative', height: viewportHeight() }}>
                     <DefaultNavBar />
                 </Box>
                 <Routes>
                     <Route path={AppRoutes.matchAll.match} element={<MainApp />} />
                     <Route path={AppRoutes.reader.match} element={<ReaderApp />} />
+                    <Route path={`/${AppRoutes.bookReader.match}/*`} element={<TextReaderApp />} />
                 </Routes>
             </Box>
         </AuthGuard>

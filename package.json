@@ -63,6 +63,7 @@
     "dayjs": "1.11.19",
     "fast-average-color": "9.5.0",
     "file-selector": "2.1.2",
+    "foliate-js": "^1.0.1",
     "graphql": "16.12.0",
     "graphql-sock": "1.0.1",
     "graphql-tag": "2.12.6",

@@ -63,6 +63,19 @@ export const engineProgressRef = (mangaId: number, chapterId: number, chapterInd
     chapterIndex: chapterIndex ?? null,
 });
 
+/**
+ * A ref for formats with no chapter division — a single EPUB or audiobook is
+ * one continuous unit, so the chapter id is the work id and progress is carried
+ * by the locator.
+ */
+export const wholeWorkProgressRef = (ref: CatalogRef): ProgressRef => ({
+    contentType: ref.contentType,
+    sourceKind: ref.sourceKind,
+    workExternalId: ref.externalId,
+    chapterExternalId: ref.externalId,
+    chapterIndex: null,
+});
+
 const normalizePage = (page: number | undefined): number => {
     if (!Number.isFinite(page)) {
         return 0;

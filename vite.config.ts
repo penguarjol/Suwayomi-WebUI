@@ -64,9 +64,15 @@ export default defineConfig(({ command }) => ({
                 enabled: true,
             },
             workbox: {
+                // Push/notificationclick handlers. generateSW owns the service
+                // worker file, so our handlers are imported into it rather than
+                // shipped as a second (unreachable) worker.
+                importScripts: ['/push-sw.js'],
                 // Precache the app shell (JS/CSS/HTML/fonts) so repeat loads boot
                 // instantly and work offline. autoUpdate swaps it on each deploy.
                 globPatterns: ['**/*.{js,css,html,svg,woff,woff2}'],
+                // Imported by the worker, so precaching it as an asset is redundant.
+                globIgnores: ['**/push-sw.js'],
                 navigateFallback: 'index.html',
                 navigateFallbackDenylist: [/^\/api\//],
                 cleanupOutdatedCaches: true,

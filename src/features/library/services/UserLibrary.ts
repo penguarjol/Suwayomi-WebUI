@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { supabase } from '@/lib/SupabaseClient.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import { clearRefCategories } from '@/features/library/services/UserCategories.ts';
 import { CatalogRef, engineRef, refKey, rowToRef } from '@/features/catalog/CatalogRef.ts';
 
 /**
@@ -216,6 +217,10 @@ export const useUserLibraryStore = create<UserLibraryStore>((set, get) => ({
             rollback();
             throw error;
         }
+
+        // Category membership has no foreign key into user_library, so it has to
+        // be dropped explicitly or a later re-add inherits the old shelves.
+        clearRefCategories(ref).catch(defaultPromiseErrorHandler('UserLibrary::clearCategories'));
     },
     add: (mangaId, title) => get().addRef(engineRef(mangaId), { title }),
     remove: (mangaId) => get().removeRef(engineRef(mangaId)),

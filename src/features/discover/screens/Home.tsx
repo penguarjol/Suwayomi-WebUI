@@ -18,9 +18,12 @@ import WhatshotIcon from '@mui/icons-material/Whatshot';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import StarIcon from '@mui/icons-material/Star';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import ForumIcon from '@mui/icons-material/Forum';
 import ExploreIcon from '@mui/icons-material/Explore';
+import HeadphonesIcon from '@mui/icons-material/Headphones';
+import ImportContactsIcon from '@mui/icons-material/ImportContacts';
 import { MangaRail } from '@/features/library/components/MangaRail.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
@@ -29,6 +32,7 @@ import {
     TrendingWindow,
     getPopularReadingRanks,
     getRisingRanks,
+    getTopRatedRanks,
     getTrendingWindowRanks,
 } from '@/features/discover/Discover.ts';
 import { getRecommendedMangaIds } from '@/features/library/services/Recommendations.ts';
@@ -41,7 +45,13 @@ import { DiscoverDedupeProvider, useDedupedMangas, useDiscoverClaim } from '@/fe
 import { CoverImage } from '@/features/discover/components/CoverImage.tsx';
 import { Rail } from '@/features/catalog/components/Rail.tsx';
 import { EntityCard } from '@/features/catalog/components/EntityCard.tsx';
-import { ContentType } from '@/features/catalog/CatalogRef.ts';
+import { ContentMode, ContentType } from '@/features/catalog/CatalogRef.ts';
+import { railFitsMode, useContentMode } from '@/features/catalog/ContentMode.ts';
+import { ShelfPresenceProvider, usePageIsEmpty } from '@/features/catalog/ShelfPresence.tsx';
+import { ModeHero } from '@/features/discover/components/ModeHero.tsx';
+import { AlsoOnNexus } from '@/features/discover/components/AlsoOnNexus.tsx';
+import { BookRail } from '@/features/books/components/BookRail.tsx';
+import { popularBooks } from '@/features/books/BooksApi.ts';
 
 const normalizeTitle = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -403,77 +413,157 @@ const CommunityHighlights = () => {
     );
 };
 
-export function Home() {
-    useAppTitle('Discover');
+/**
+ * Shown when every rail in the current mode came back empty. Without it a
+ * sparse first run reads as broken rather than new.
+ */
+const HomeEmptyState = ({ mode }: { mode: ContentMode }) => (
+    <Stack
+        sx={{
+            alignItems: 'center',
+            textAlign: 'center',
+            gap: 1.5,
+            py: 6,
+            px: 2,
+            borderRadius: 3,
+            border: '1px dashed rgba(255,255,255,0.14)',
+        }}
+    >
+        <ExploreIcon color="primary" />
+        <Typography variant="h6" sx={{ fontWeight: 800 }}>
+            Nothing here yet
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 420 }}>
+            {mode === 'books'
+                ? 'Book sources are not responding right now. Search still works, and your library is unaffected.'
+                : 'Turn on a source and Discover fills up straight away. Nothing is downloaded until you open something.'}
+        </Typography>
+        <Button
+            component={Link}
+            to={mode === 'books' ? AppRoutes.books.path() : AppRoutes.browse.path()}
+            variant="contained"
+            sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700 }}
+        >
+            {mode === 'books' ? 'Search books' : 'Choose sources'}
+        </Button>
+    </Stack>
+);
+
+/** Manga shelves. Rendered only in a mode that includes manga. */
+const MangaSection = ({
+    window,
+    setWindow,
+}: {
+    window: TrendingWindow;
+    setWindow: (value: TrendingWindow) => void;
+}) => (
+    <>
+        <SeededPopularRail />
+
+        <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1, px: 0.5, flexWrap: 'wrap' }}>
+            <WhatshotIcon color="primary" fontSize="small" />
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, flexGrow: 1 }}>
+                Trending
+            </Typography>
+            <ToggleButtonGroup size="small" exclusive value={window} onChange={(_, value) => value && setWindow(value)}>
+                <ToggleButton value="week" sx={{ textTransform: 'none' }}>
+                    Weekly
+                </ToggleButton>
+                <ToggleButton value="month" sx={{ textTransform: 'none' }}>
+                    Monthly
+                </ToggleButton>
+                <ToggleButton value="all" sx={{ textTransform: 'none' }}>
+                    All-time
+                </ToggleButton>
+            </ToggleButtonGroup>
+        </Stack>
+        <MangaRail
+            key={window}
+            title=""
+            loadRanks={() => getTrendingWindowRanks(window, 14)}
+            rankLabel={window}
+            fallback={<TrendingFallback />}
+        />
+
+        <MangaRail
+            title="Fast-rising"
+            icon={<TrendingUpIcon color="primary" fontSize="small" />}
+            loadRanks={() => getRisingRanks(14)}
+            rankLabel="rising"
+        />
+        <MangaRail
+            title="Readers are reading"
+            icon={<MenuBookIcon color="primary" fontSize="small" />}
+            loadRanks={() => getPopularReadingRanks(14)}
+            rankLabel="read"
+        />
+        <MangaRail
+            title="Top rated by readers"
+            icon={<StarIcon color="primary" fontSize="small" />}
+            loadRanks={() => getTopRatedRanks(14)}
+        />
+        <MangaRail
+            title="Recommended for you"
+            icon={<AutoAwesomeIcon color="primary" fontSize="small" />}
+            loadIds={() => getRecommendedMangaIds(14)}
+        />
+
+        <CuratedPicks />
+    </>
+);
+
+/** Book and audiobook shelves, all public-domain and readable in-app. */
+const BookSection = () => (
+    <>
+        <BookRail
+            title="Free to read right now"
+            icon={<ImportContactsIcon color="primary" fontSize="small" />}
+            load={async () => (await popularBooks({ sourceKinds: ['gutenberg'] })).entries}
+            action={
+                <Button component={Link} to={AppRoutes.books.path()} size="small" sx={{ textTransform: 'none' }}>
+                    See all
+                </Button>
+            }
+        />
+        <BookRail
+            title="Beautifully typeset classics"
+            icon={<AutoStoriesIcon color="primary" fontSize="small" />}
+            load={async () => (await popularBooks({ sourceKinds: ['standardebooks'] })).entries}
+        />
+        <BookRail
+            title="Free audiobooks"
+            icon={<HeadphonesIcon color="primary" fontSize="small" />}
+            load={async () => (await popularBooks({ sourceKinds: ['librivox'] })).entries}
+        />
+    </>
+);
+
+const HomeShelves = ({ mode }: { mode: ContentMode }) => {
     const [window, setWindow] = useState<TrendingWindow>('week');
+    const isEmpty = usePageIsEmpty();
+
+    const showManga = railFitsMode('manga', mode);
+    const showBooks = railFitsMode('books', mode) || railFitsMode('novels', mode);
 
     return (
-        <DiscoverDedupeProvider>
-            <Box sx={{ p: { xs: 1.5, sm: 2 }, maxWidth: 1100, mx: 'auto' }}>
-                <Typography variant="h5" sx={{ fontWeight: 900, mb: 2, px: 0.5 }}>
-                    Discover
-                </Typography>
+        <>
+            {showManga && <MangaSection window={window} setWindow={setWindow} />}
+            {showBooks && <BookSection />}
 
-                <SeededPopularRail />
+            {isEmpty && <HomeEmptyState mode={mode} />}
 
-                <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: 1, mb: 1, px: 0.5, flexWrap: 'wrap' }}>
-                    <WhatshotIcon color="primary" fontSize="small" />
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, flexGrow: 1 }}>
-                        Trending
-                    </Typography>
-                    <ToggleButtonGroup
-                        size="small"
-                        exclusive
-                        value={window}
-                        onChange={(_, value) => value && setWindow(value)}
-                    >
-                        <ToggleButton value="week" sx={{ textTransform: 'none' }}>
-                            Weekly
-                        </ToggleButton>
-                        <ToggleButton value="month" sx={{ textTransform: 'none' }}>
-                            Monthly
-                        </ToggleButton>
-                        <ToggleButton value="all" sx={{ textTransform: 'none' }}>
-                            All-time
-                        </ToggleButton>
-                    </ToggleButtonGroup>
-                </Stack>
-                <MangaRail
-                    key={window}
-                    title=""
-                    loadRanks={() => getTrendingWindowRanks(window, 14)}
-                    rankLabel={window}
-                    fallback={<TrendingFallback />}
-                />
+            <OriginalsRail title="From creators you follow" load={getFollowedCreatorWorks} />
+            <OriginalsRail title="New Originals" load={listPublishedWorks} />
 
-                <MangaRail
-                    title="Fast-rising"
-                    icon={<TrendingUpIcon color="primary" fontSize="small" />}
-                    loadRanks={() => getRisingRanks(14)}
-                    rankLabel="rising"
-                />
-                <MangaRail
-                    title="Readers are reading"
-                    icon={<MenuBookIcon color="primary" fontSize="small" />}
-                    loadRanks={() => getPopularReadingRanks(14)}
-                    rankLabel="read"
-                />
-                <MangaRail
-                    title="Recommended for you"
-                    icon={<AutoAwesomeIcon color="primary" fontSize="small" />}
-                    loadIds={() => getRecommendedMangaIds(14)}
-                />
+            <AlsoOnNexus mode={mode} />
 
-                <CuratedPicks />
+            <CommunityHighlights />
 
-                <OriginalsRail title="From creators you follow" load={getFollowedCreatorWorks} />
-                <OriginalsRail title="New Originals" load={listPublishedWorks} />
-                <CommunityHighlights />
-
+            {!isEmpty && (
                 <Box sx={{ textAlign: 'center', mt: 2 }}>
                     <Button
                         component={Link}
-                        to={AppRoutes.browse.path()}
+                        to={showManga ? AppRoutes.browse.path() : AppRoutes.books.path()}
                         variant="outlined"
                         startIcon={<ExploreIcon />}
                         sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700 }}
@@ -481,7 +571,30 @@ export function Home() {
                         Browse the full catalog
                     </Button>
                 </Box>
-            </Box>
+            )}
+        </>
+    );
+};
+
+export function Home() {
+    useAppTitle('Discover');
+    const mode = useContentMode((state) => state.mode);
+    const modeLoaded = useContentMode((state) => state.loaded);
+
+    // Rendering rails before the mode is known would show manga to a books-only
+    // reader for a frame, which is exactly what the mode exists to prevent.
+    if (!modeLoaded) {
+        return null;
+    }
+
+    return (
+        <DiscoverDedupeProvider>
+            <ShelfPresenceProvider>
+                <Box sx={{ p: { xs: 1.5, sm: 2 }, maxWidth: 1100, mx: 'auto' }}>
+                    <ModeHero mode={mode} />
+                    <HomeShelves mode={mode} />
+                </Box>
+            </ShelfPresenceProvider>
         </DiscoverDedupeProvider>
     );
 }
