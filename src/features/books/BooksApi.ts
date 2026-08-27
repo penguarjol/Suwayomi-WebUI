@@ -84,3 +84,28 @@ export async function fetchBookFile(path: string): Promise<Blob> {
     }
     return response.blob();
 }
+
+/**
+ * Library availability for a gated title. Never throws: the panel it feeds
+ * already renders a working search link, so a failure here is a missing
+ * upgrade rather than a broken page.
+ */
+export async function fetchLibraryAvailability(entry: BookEntry): Promise<string | null> {
+    try {
+        const params = new URLSearchParams({ title: entry.title, contentType: entry.contentType });
+        const creator = entry.authors.find((name) => name.trim().length > 0);
+        if (creator) {
+            params.set('creator', creator);
+        }
+
+        const response = await apiFetch(`/api/books/availability?${params.toString()}`);
+        if (!response.ok) {
+            return null;
+        }
+
+        const body = (await response.json()) as { availability: { shareUrl?: string } | null };
+        return body.availability?.shareUrl ?? null;
+    } catch {
+        return null;
+    }
+}

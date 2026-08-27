@@ -98,3 +98,27 @@ export function availabilityOptions(entry: BookEntry): AvailabilityOption[] {
 
     return options;
 }
+
+/**
+ * Upgrades the generic OverDrive search to the title's own Libby share link,
+ * which names the libraries near the reader that hold it.
+ *
+ * A null link is the normal case, not a failure: the Title Link credential is
+ * optional, and OverDrive does not carry most of the public-domain catalog. The
+ * plain search link already works, so absence changes nothing.
+ */
+export function withLibbyLink(options: AvailabilityOption[], shareUrl: string | null): AvailabilityOption[] {
+    if (!shareUrl) {
+        return options;
+    }
+
+    return options.map((option) =>
+        option.id === 'libby'
+            ? {
+                  ...option,
+                  url: shareUrl,
+                  detail: 'See which libraries near you have it, then borrow it in Libby.',
+              }
+            : option,
+    );
+}

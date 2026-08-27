@@ -14,8 +14,14 @@ import LocalLibraryIcon from '@mui/icons-material/LocalLibrary';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import type { ReactNode } from 'react';
-import { type AvailabilityKind, type AvailabilityOption, availabilityOptions } from '@/features/books/Availability.ts';
+import { type ReactNode, useEffect, useState } from 'react';
+import {
+    type AvailabilityKind,
+    type AvailabilityOption,
+    availabilityOptions,
+    withLibbyLink,
+} from '@/features/books/Availability.ts';
+import { fetchLibraryAvailability } from '@/features/books/BooksApi.ts';
 import type { BookEntry } from '@/features/books/Books.ts';
 
 const KIND_ICON: Record<AvailabilityKind, ReactNode> = {
@@ -71,7 +77,23 @@ const OptionLink = ({ option, emphasized }: { option: AvailabilityOption; emphas
  * licensed copies that do exist.
  */
 export const AvailabilityPanel = ({ entry }: { entry: BookEntry }) => {
-    const options = availabilityOptions(entry);
+    const [shareUrl, setShareUrl] = useState<string | null>(null);
+    const gated = !entry.readGate.allowed;
+
+    useEffect(() => {
+        if (!gated) return undefined;
+
+        let active = true;
+        setShareUrl(null);
+        fetchLibraryAvailability(entry).then((found) => {
+            if (active) setShareUrl(found);
+        });
+        return () => {
+            active = false;
+        };
+    }, [entry, gated]);
+
+    const options = withLibbyLink(availabilityOptions(entry), shareUrl);
     if (options.length === 0) {
         return null;
     }

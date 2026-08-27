@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { availabilityOptions, availabilityQuery } from '@/features/books/Availability.ts';
+import { availabilityOptions, availabilityQuery, withLibbyLink } from '@/features/books/Availability.ts';
 import type { BookEntry } from '@/features/books/Books.ts';
 
 const entry = (overrides: Partial<BookEntry> = {}): BookEntry => ({
@@ -123,5 +123,44 @@ describe('availabilityOptions', () => {
         const borrow = options.find((option) => option.kind === 'borrow');
 
         expect(borrow?.detail.toLowerCase()).toContain('audiobook');
+    });
+});
+
+describe('withLibbyLink', () => {
+    const share = 'https://link.overdrive.com/share?q=l_EPANhexNI';
+
+    it('leaves the options untouched when OverDrive returned nothing', () => {
+        // The unconfigured and title-not-carried cases both land here, and both
+        // must keep the plain catalog search that already works.
+        const options = availabilityOptions(entry());
+        expect(withLibbyLink(options, null)).toEqual(options);
+    });
+
+    it('swaps the generic search for the title-specific share link', () => {
+        const merged = withLibbyLink(availabilityOptions(entry()), share);
+        const libby = merged.find((option) => option.id === 'libby');
+
+        expect(libby?.url).toBe(share);
+        expect(libby?.detail).toMatch(/near you/i);
+    });
+
+    it('keeps the borrow-first ordering', () => {
+        const merged = withLibbyLink(availabilityOptions(entry()), share);
+        expect(merged[0].id).toBe('libby');
+        expect(merged.map((option) => option.id)).toEqual(availabilityOptions(entry()).map((option) => option.id));
+    });
+
+    it('changes nothing else', () => {
+        const before = availabilityOptions(entry());
+        const after = withLibbyLink(before, share);
+
+        for (const option of after.filter((o) => o.id !== 'libby')) {
+            expect(option).toEqual(before.find((b) => b.id === option.id));
+        }
+    });
+
+    it('does not invent an option for a book we can already read', () => {
+        const readable = availabilityOptions(entry({ readGate: { allowed: true, reason: 'public_domain' } }));
+        expect(withLibbyLink(readable, share)).toEqual([]);
     });
 });
