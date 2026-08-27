@@ -3,10 +3,6 @@
     "outputDirectory": "build",
     "rewrites": [
         {
-            "source": "/api/:match*",
-            "destination": "http://157.245.112.62:8080/api/:match*"
-        },
-        {
             "source": "/(.*)",
             "destination": "/index.html"
         }

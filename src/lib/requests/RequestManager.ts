@@ -98,6 +98,12 @@ import {
     GetExtensionsFetchMutationVariables,
     GetExtensionsQuery,
     GetExtensionsQueryVariables,
+    GetExtensionStoresQuery,
+    GetExtensionStoresQueryVariables,
+    AddExtensionStoreMutation,
+    AddExtensionStoreMutationVariables,
+    RemoveExtensionStoreMutation,
+    RemoveExtensionStoreMutationVariables,
     GetGlobalMetadatasQuery,
     GetGlobalMetadatasQueryVariables,
     GetLastUpdateTimestampQuery,
@@ -239,6 +245,8 @@ import {
     GET_WEBUI_UPDATE_STATUS,
 } from '@/lib/graphql/queries/ServerInfoQuery.ts';
 import { GET_EXTENSION, GET_EXTENSIONS } from '@/lib/graphql/queries/ExtensionQuery.ts';
+import { GET_EXTENSION_STORES } from '@/lib/graphql/queries/ExtensionStoreQuery.ts';
+import { ADD_EXTENSION_STORE, REMOVE_EXTENSION_STORE } from '@/lib/graphql/mutations/ExtensionStoreMutation.ts';
 import {
     GET_EXTENSIONS_FETCH,
     INSTALL_EXTERNAL_EXTENSION,
@@ -1416,6 +1424,42 @@ export class RequestManager {
         options?: QueryHookOptions<GetExtensionsQuery, GetExtensionsQueryVariables>,
     ): AbortableApolloUseQueryResponse<GetExtensionsQuery, GetExtensionsQueryVariables> {
         return this.doRequest(GQLMethod.USE_QUERY, GET_EXTENSIONS, {}, options);
+    }
+
+    public useGetExtensionStores(
+        options?: QueryHookOptions<GetExtensionStoresQuery, GetExtensionStoresQueryVariables>,
+    ): AbortableApolloUseQueryResponse<GetExtensionStoresQuery, GetExtensionStoresQueryVariables> {
+        return this.doRequest(GQLMethod.USE_QUERY, GET_EXTENSION_STORES, {}, options);
+    }
+
+    public addExtensionStore(
+        indexUrl: string,
+        options?: MutationOptions<AddExtensionStoreMutation, AddExtensionStoreMutationVariables>,
+    ): AbortableApolloMutationResponse<AddExtensionStoreMutation> {
+        return this.doRequest(
+            GQLMethod.MUTATION,
+            ADD_EXTENSION_STORE,
+            { indexUrl },
+            {
+                refetchQueries: [GET_EXTENSION_STORES],
+                ...options,
+            },
+        );
+    }
+
+    public removeExtensionStore(
+        indexUrl: string,
+        options?: MutationOptions<RemoveExtensionStoreMutation, RemoveExtensionStoreMutationVariables>,
+    ): AbortableApolloMutationResponse<RemoveExtensionStoreMutation> {
+        return this.doRequest(
+            GQLMethod.MUTATION,
+            REMOVE_EXTENSION_STORE,
+            { indexUrl },
+            {
+                refetchQueries: [GET_EXTENSION_STORES],
+                ...options,
+            },
+        );
     }
 
     public useExtensionListFetch(

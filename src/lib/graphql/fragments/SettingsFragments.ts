@@ -43,8 +43,8 @@ export const SERVER_SETTINGS = gql`
             compressionLevel
         }
 
-        # extensions
-        extensionRepos
+        # extensions: sources moved out of settings into the Extension Store
+        # API in engine 2.3.2243 — see ExtensionStoreQuery.ts.
 
         # requests
         maxSourcesInParallel

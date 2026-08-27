@@ -117,11 +117,11 @@ export function Extensions({ tabsMenuHeight }: { tabsMenuHeight: number }) {
     const { t } = useTranslation();
 
     const {
-        data: serverSettingsData,
-        loading: areServerSettingsLoading,
-        error: serverSettingsError,
-        refetch: refetchServerSettings,
-    } = requestManager.useGetServerSettings({ notifyOnNetworkStatusChange: true });
+        data: extensionStoresData,
+        loading: areExtensionStoresLoading,
+        error: extensionStoresError,
+        refetch: refetchExtensionStores,
+    } = requestManager.useGetExtensionStores({ notifyOnNetworkStatusChange: true });
     const [fetchExtensions, { data, loading: areExtensionsLoading, error: extensionsError }] =
         requestManager.useExtensionListFetch();
 
@@ -146,11 +146,12 @@ export function Extensions({ tabsMenuHeight }: { tabsMenuHeight: number }) {
             .catch((e) => makeToast('Failed to load filtered source list', 'error', getErrorMessage(e)));
     }, []);
 
-    const isLoading = areServerSettingsLoading || areExtensionsLoading;
-    const error = serverSettingsError ?? extensionsError;
+    const isLoading = areExtensionStoresLoading || areExtensionsLoading;
+    const error = extensionStoresError ?? extensionsError;
 
-    const areReposDefined = !!serverSettingsData?.settings.extensionRepos.length;
-    const areMultipleReposInUse = (serverSettingsData?.settings.extensionRepos.length ?? 0) > 1;
+    const storeCount = extensionStoresData?.extensionStores.nodes.length ?? 0;
+    const areReposDefined = storeCount > 0;
+    const areMultipleReposInUse = storeCount > 1;
 
     const allExtensions = data?.fetchExtensions?.extensions;
     const allLangs = useMemo(() => getLanguagesFromExtensions(allExtensions ?? []), [allExtensions]);
@@ -265,8 +266,10 @@ export function Extensions({ tabsMenuHeight }: { tabsMenuHeight: number }) {
                 message={t('global.error.label.failed_to_load_data')}
                 messageExtra={getErrorMessage(error)}
                 retry={() => {
-                    if (serverSettingsError) {
-                        refetchServerSettings().catch(defaultPromiseErrorHandler('Extensions::refetchServerSettings'));
+                    if (extensionStoresError) {
+                        refetchExtensionStores().catch(
+                            defaultPromiseErrorHandler('Extensions::refetchExtensionStores'),
+                        );
                     }
 
                     if (extensionsError) {

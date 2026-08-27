@@ -27,8 +27,9 @@ import { MetadataBrowseSettings } from '@/features/browse/Browse.types.ts';
 import { ServerSettings as GqlServerSettings } from '@/features/settings/Settings.types.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
+import { diffExtensionStores, isValidExtensionStoreUrl } from '@/features/browse/services/ExtensionStores.ts';
 
-type ExtensionsSettings = Pick<GqlServerSettings, 'maxSourcesInParallel' | 'localSourcePath' | 'extensionRepos'>;
+type ExtensionsSettings = Pick<GqlServerSettings, 'maxSourcesInParallel' | 'localSourcePath'>;
 
 export const BrowseSettings = () => {
     const { t } = useTranslation();
@@ -38,6 +39,12 @@ export const BrowseSettings = () => {
     const { data, loading, error, refetch } = requestManager.useGetServerSettings({
         notifyOnNetworkStatusChange: true,
     });
+    const {
+        data: storesData,
+        loading: storesLoading,
+        error: storesError,
+        refetch: refetchStores,
+    } = requestManager.useGetExtensionStores({ notifyOnNetworkStatusChange: true });
     const [mutateSettings] = requestManager.useUpdateServerSettings();
 
     const updateSetting = <Setting extends keyof ExtensionsSettings>(
@@ -56,21 +63,27 @@ export const BrowseSettings = () => {
         makeToast(t('global.error.label.failed_to_save_changes'), 'error', getErrorMessage(e)),
     );
 
-    if (loading) {
+    if (loading || storesLoading) {
         return <LoadingPlaceholder />;
     }
 
-    if (error) {
+    const loadError = error ?? storesError;
+    if (loadError) {
         return (
             <EmptyViewAbsoluteCentered
                 message={t('global.error.label.failed_to_load_data')}
-                messageExtra={getErrorMessage(error)}
-                retry={() => refetch().catch(defaultPromiseErrorHandler('BrowseSettings::refetch'))}
+                messageExtra={getErrorMessage(loadError)}
+                retry={() =>
+                    Promise.all([refetch(), refetchStores()]).catch(
+                        defaultPromiseErrorHandler('BrowseSettings::refetch'),
+                    )
+                }
             />
         );
     }
 
     const serverSettings = data!.settings;
+    const extensionStores = storesData?.extensionStores.nodes ?? [];
 
     return (
         <List sx={{ pt: 0 }}>
@@ -120,18 +133,26 @@ export const BrowseSettings = () => {
                         You as the user need to verify the security and that you trust any repository or extension.
                     </Trans>
                 }
-                handleChange={(repos) => {
-                    updateSetting('extensionRepos', repos);
-                    requestManager.clearExtensionCache();
+                handleChange={(next, removed) => {
+                    const { added, removed: toRemove } = diffExtensionStores({
+                        current: extensionStores.map((store) => store.indexUrl),
+                        next,
+                        removed,
+                    });
+
+                    Promise.all([
+                        ...toRemove.map((indexUrl) => requestManager.removeExtensionStore(indexUrl).response),
+                        ...added.map((indexUrl) => requestManager.addExtensionStore(indexUrl).response),
+                    ])
+                        .then(() => requestManager.clearExtensionCache())
+                        .catch((e) =>
+                            makeToast(t('global.error.label.failed_to_save_changes'), 'error', getErrorMessage(e)),
+                        );
                 }}
-                valueInfos={serverSettings.extensionRepos.map((extensionRepo) => [extensionRepo])}
+                valueInfos={extensionStores.map((store) => [store.indexUrl])}
                 addItemButtonTitle={t('extension.settings.repositories.custom.dialog.action.button.add')}
-                placeholder="https://github.com/MY_ACCOUNT/MY_REPO/tree/repo"
-                validateItem={(repo) =>
-                    !!repo.match(
-                        /https:\/\/(www\.|raw\.)?(github|githubusercontent)\.com\/([^/]+)\/([^/]+)((\/tree|\/blob)?\/([^/\n]*))?(\/([^/\n]*\.json)?)?/g,
-                    )
-                }
+                placeholder="https://raw.githubusercontent.com/MY_ACCOUNT/MY_REPO/repo/repo.json"
+                validateItem={isValidExtensionStoreUrl}
                 invalidItemError={t('extension.settings.repositories.custom.error.label.invalid_url')}
             />
             <TextSetting

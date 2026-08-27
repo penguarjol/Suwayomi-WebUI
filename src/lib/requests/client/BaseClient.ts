@@ -12,6 +12,7 @@ import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
 import { SubpathUtil } from '@/lib/utils/SubpathUtil.ts';
 import { ControlledPromise } from '@/lib/ControlledPromise.ts';
+import { resolveApiOrigin } from '@/lib/requests/client/ApiOrigin.ts';
 
 interface QueuedRequest {
     execute: () => void;
@@ -95,7 +96,10 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
 
         const defaultUrl = import.meta.env.DEV
             ? import.meta.env.VITE_SERVER_URL_DEFAULT
-            : `${protocol}//${hostname}:${port}`;
+            : resolveApiOrigin({
+                  configured: import.meta.env.VITE_API_BASE_URL,
+                  location: { protocol, hostname, port },
+              });
 
         const serverBaseURL = AppStorage.local.getItemParsed(BaseClient.BASE_URL_KEY, defaultUrl);
 

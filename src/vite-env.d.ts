@@ -16,6 +16,12 @@ interface ViteTypeOptions {
 
 interface ImportMetaEnv {
     readonly VITE_SERVER_URL_DEFAULT: string;
+    /**
+     * Absolute https:// origin of the Gatekeeper in production builds. Unset
+     * means same-origin. Must not be http:// on an HTTPS deploy — see
+     * `resolveApiOrigin`, which refuses that rather than leaking bearer tokens.
+     */
+    readonly VITE_API_BASE_URL?: string;
     readonly VITE_SUBPATH?: string;
     readonly VITE_SUPABASE_URL: string;
     readonly VITE_SUPABASE_ANON_KEY: string;

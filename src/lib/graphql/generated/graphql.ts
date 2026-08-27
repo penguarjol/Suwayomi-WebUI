@@ -34,6 +34,18 @@ export type AboutWebUi = {
   __typename?: 'AboutWebUI';
   channel: WebUiChannel;
   tag: Scalars['String']['output'];
+  updateTimestamp: Scalars['LongString']['output'];
+};
+
+export type AddExtensionStoreInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  indexUrl: Scalars['String']['input'];
+};
+
+export type AddExtensionStorePayload = {
+  __typename?: 'AddExtensionStorePayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  extensionStore: ExtensionStoreType;
 };
 
 export enum AuthMode {
@@ -71,6 +83,18 @@ export type BindTrackInput = {
 
 export type BindTrackPayload = {
   __typename?: 'BindTrackPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  trackRecord: TrackRecordType;
+};
+
+export type BindTrackRecordInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  mangaId: Scalars['Int']['input'];
+  trackRecordId: Scalars['Int']['input'];
+};
+
+export type BindTrackRecordPayload = {
+  __typename?: 'BindTrackRecordPayload';
   clientMutationId?: Maybe<Scalars['String']['output']>;
   trackRecord: TrackRecordType;
 };
@@ -341,6 +365,30 @@ export type ConnectKoSyncAccountInput = {
   username: Scalars['String']['input'];
 };
 
+export enum ContentWarning {
+  Mixed = 'MIXED',
+  Nsfw = 'NSFW',
+  Safe = 'SAFE'
+}
+
+export type ContentWarningFilterInput = {
+  distinctFrom?: InputMaybe<ContentWarning>;
+  distinctFromAll?: InputMaybe<Array<ContentWarning>>;
+  distinctFromAny?: InputMaybe<Array<ContentWarning>>;
+  equalTo?: InputMaybe<ContentWarning>;
+  greaterThan?: InputMaybe<ContentWarning>;
+  greaterThanOrEqualTo?: InputMaybe<ContentWarning>;
+  in?: InputMaybe<Array<ContentWarning>>;
+  isNull?: InputMaybe<Scalars['Boolean']['input']>;
+  lessThan?: InputMaybe<ContentWarning>;
+  lessThanOrEqualTo?: InputMaybe<ContentWarning>;
+  notDistinctFrom?: InputMaybe<ContentWarning>;
+  notEqualTo?: InputMaybe<ContentWarning>;
+  notEqualToAll?: InputMaybe<Array<ContentWarning>>;
+  notEqualToAny?: InputMaybe<Array<ContentWarning>>;
+  notIn?: InputMaybe<Array<ContentWarning>>;
+};
+
 export type CreateBackupInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   flags?: InputMaybe<PartialBackupFlagsInput>;
@@ -390,6 +438,24 @@ export type DeleteCategoryMetaPayload = {
   meta?: Maybe<CategoryMetaType>;
 };
 
+export type DeleteCategoryMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<DeleteCategoryMetasItemInput>;
+};
+
+export type DeleteCategoryMetasItemInput = {
+  categoryIds: Array<Scalars['Int']['input']>;
+  keys?: InputMaybe<Array<Scalars['String']['input']>>;
+  prefixes?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type DeleteCategoryMetasPayload = {
+  __typename?: 'DeleteCategoryMetasPayload';
+  categories: Array<CategoryType>;
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<CategoryMetaType>;
+};
+
 export type DeleteCategoryPayload = {
   __typename?: 'DeleteCategoryPayload';
   category?: Maybe<CategoryType>;
@@ -408,6 +474,24 @@ export type DeleteChapterMetaPayload = {
   chapter: ChapterType;
   clientMutationId?: Maybe<Scalars['String']['output']>;
   meta?: Maybe<ChapterMetaType>;
+};
+
+export type DeleteChapterMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<DeleteChapterMetasItemInput>;
+};
+
+export type DeleteChapterMetasItemInput = {
+  chapterIds: Array<Scalars['Int']['input']>;
+  keys?: InputMaybe<Array<Scalars['String']['input']>>;
+  prefixes?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type DeleteChapterMetasPayload = {
+  __typename?: 'DeleteChapterMetasPayload';
+  chapters: Array<ChapterType>;
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<ChapterMetaType>;
 };
 
 export type DeleteDownloadedChapterInput = {
@@ -443,6 +527,18 @@ export type DeleteGlobalMetaPayload = {
   meta?: Maybe<GlobalMetaType>;
 };
 
+export type DeleteGlobalMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  keys?: InputMaybe<Array<Scalars['String']['input']>>;
+  prefixes?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type DeleteGlobalMetasPayload = {
+  __typename?: 'DeleteGlobalMetasPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<GlobalMetaType>;
+};
+
 export type DeleteMangaMetaInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   key: Scalars['String']['input'];
@@ -456,6 +552,24 @@ export type DeleteMangaMetaPayload = {
   meta?: Maybe<MangaMetaType>;
 };
 
+export type DeleteMangaMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<DeleteMangaMetasItemInput>;
+};
+
+export type DeleteMangaMetasItemInput = {
+  keys?: InputMaybe<Array<Scalars['String']['input']>>;
+  mangaIds: Array<Scalars['Int']['input']>;
+  prefixes?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type DeleteMangaMetasPayload = {
+  __typename?: 'DeleteMangaMetasPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  mangas: Array<MangaType>;
+  metas: Array<MangaMetaType>;
+};
+
 export type DeleteSourceMetaInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   key: Scalars['String']['input'];
@@ -467,6 +581,24 @@ export type DeleteSourceMetaPayload = {
   clientMutationId?: Maybe<Scalars['String']['output']>;
   meta?: Maybe<SourceMetaType>;
   source?: Maybe<SourceType>;
+};
+
+export type DeleteSourceMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<DeleteSourceMetasItemInput>;
+};
+
+export type DeleteSourceMetasItemInput = {
+  keys?: InputMaybe<Array<Scalars['String']['input']>>;
+  prefixes?: InputMaybe<Array<Scalars['String']['input']>>;
+  sourceIds: Array<Scalars['LongString']['input']>;
+};
+
+export type DeleteSourceMetasPayload = {
+  __typename?: 'DeleteSourceMetasPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<SourceMetaType>;
+  sources: Array<SourceType>;
 };
 
 export type DequeueChapterDownloadInput = {
@@ -628,16 +760,20 @@ export type EnqueueChapterDownloadsPayload = {
 
 export type ExtensionConditionInput = {
   apkName?: InputMaybe<Scalars['String']['input']>;
+  apkUrl?: InputMaybe<Scalars['String']['input']>;
+  contentWarning?: InputMaybe<ContentWarning>;
+  extensionLib?: InputMaybe<Scalars['String']['input']>;
   hasUpdate?: InputMaybe<Scalars['Boolean']['input']>;
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   isInstalled?: InputMaybe<Scalars['Boolean']['input']>;
-  isNsfw?: InputMaybe<Scalars['Boolean']['input']>;
   isObsolete?: InputMaybe<Scalars['Boolean']['input']>;
+  jarUrl?: InputMaybe<Scalars['String']['input']>;
   lang?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pkgName?: InputMaybe<Scalars['String']['input']>;
-  repo?: InputMaybe<Scalars['String']['input']>;
+  storeIndexUrl?: InputMaybe<Scalars['String']['input']>;
   versionCode?: InputMaybe<Scalars['Int']['input']>;
+  versionCodeLong?: InputMaybe<Scalars['LongString']['input']>;
   versionName?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -650,18 +786,21 @@ export type ExtensionEdge = Edge & {
 export type ExtensionFilterInput = {
   and?: InputMaybe<Array<ExtensionFilterInput>>;
   apkName?: InputMaybe<StringFilterInput>;
+  apkUrl?: InputMaybe<StringFilterInput>;
+  contentWarning?: InputMaybe<ContentWarningFilterInput>;
+  extensionLib?: InputMaybe<StringFilterInput>;
   hasUpdate?: InputMaybe<BooleanFilterInput>;
   iconUrl?: InputMaybe<StringFilterInput>;
   isInstalled?: InputMaybe<BooleanFilterInput>;
-  isNsfw?: InputMaybe<BooleanFilterInput>;
   isObsolete?: InputMaybe<BooleanFilterInput>;
+  jarUrl?: InputMaybe<StringFilterInput>;
   lang?: InputMaybe<StringFilterInput>;
   name?: InputMaybe<StringFilterInput>;
   not?: InputMaybe<ExtensionFilterInput>;
   or?: InputMaybe<Array<ExtensionFilterInput>>;
   pkgName?: InputMaybe<StringFilterInput>;
-  repo?: InputMaybe<StringFilterInput>;
-  versionCode?: InputMaybe<IntFilterInput>;
+  storeIndexUrl?: InputMaybe<StringFilterInput>;
+  versionCodeLong?: InputMaybe<LongFilterInput>;
   versionName?: InputMaybe<StringFilterInput>;
 };
 
@@ -674,6 +813,7 @@ export type ExtensionNodeList = NodeList & {
 };
 
 export enum ExtensionOrderBy {
+  /** @deprecated  */
   ApkName = 'APK_NAME',
   Name = 'NAME',
   PkgName = 'PKG_NAME'
@@ -684,20 +824,82 @@ export type ExtensionOrderInput = {
   byType?: InputMaybe<SortOrder>;
 };
 
+export type ExtensionStoreConditionInput = {
+  id?: InputMaybe<Scalars['Int']['input']>;
+  indexUrl?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ExtensionStoreEdge = Edge & {
+  __typename?: 'ExtensionStoreEdge';
+  cursor: Scalars['Cursor']['output'];
+  node: ExtensionStoreType;
+};
+
+export type ExtensionStoreFilterInput = {
+  and?: InputMaybe<Array<ExtensionStoreFilterInput>>;
+  indexUrl?: InputMaybe<StringFilterInput>;
+  name?: InputMaybe<StringFilterInput>;
+  not?: InputMaybe<ExtensionStoreFilterInput>;
+  or?: InputMaybe<Array<ExtensionStoreFilterInput>>;
+};
+
+export type ExtensionStoreNodeList = NodeList & {
+  __typename?: 'ExtensionStoreNodeList';
+  edges: Array<ExtensionStoreEdge>;
+  nodes: Array<ExtensionStoreType>;
+  pageInfo: PageInfo;
+  totalCount: Scalars['Int']['output'];
+};
+
+export enum ExtensionStoreOrderBy {
+  IndexUrl = 'INDEX_URL',
+  Name = 'NAME'
+}
+
+export type ExtensionStoreOrderInput = {
+  by: ExtensionStoreOrderBy;
+  byType?: InputMaybe<SortOrder>;
+};
+
+export type ExtensionStoreType = {
+  __typename?: 'ExtensionStoreType';
+  badgeLabel: Scalars['String']['output'];
+  contactDiscord?: Maybe<Scalars['String']['output']>;
+  contactWebsite: Scalars['String']['output'];
+  extensionListUrl?: Maybe<Scalars['String']['output']>;
+  extensions: ExtensionNodeList;
+  indexUrl: Scalars['String']['output'];
+  isLegacy: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  signingKey: Scalars['String']['output'];
+};
+
 export type ExtensionType = {
   __typename?: 'ExtensionType';
-  apkName: Scalars['String']['output'];
+  /** This will be nullable in the future */
+  apkName?: Maybe<Scalars['String']['output']>;
+  apkUrl?: Maybe<Scalars['String']['output']>;
+  contentWarning: ContentWarning;
+  extensionLib?: Maybe<Scalars['String']['output']>;
+  extensionStore?: Maybe<ExtensionStoreType>;
   hasUpdate: Scalars['Boolean']['output'];
   iconUrl: Scalars['String']['output'];
   isInstalled: Scalars['Boolean']['output'];
+  /** @deprecated Removed in extension api v1.6, replace with contentWarning */
   isNsfw: Scalars['Boolean']['output'];
   isObsolete: Scalars['Boolean']['output'];
+  jarUrl?: Maybe<Scalars['String']['output']>;
   lang: Scalars['String']['output'];
   name: Scalars['String']['output'];
   pkgName: Scalars['String']['output'];
+  /** @deprecated Removed in extension api v1.6, replace with storeIndexUrl */
   repo?: Maybe<Scalars['String']['output']>;
   source: SourceNodeList;
+  storeIndexUrl?: Maybe<Scalars['String']['output']>;
+  /** @deprecated Type was changed to Long, will be switched back to this variable name in the future., replace with versionCodeLong */
   versionCode: Scalars['Int']['output'];
+  versionCodeLong: Scalars['LongString']['output'];
   versionName: Scalars['String']['output'];
 };
 
@@ -733,7 +935,22 @@ export type FetchExtensionsInput = {
 export type FetchExtensionsPayload = {
   __typename?: 'FetchExtensionsPayload';
   clientMutationId?: Maybe<Scalars['String']['output']>;
+  extensionStores: Array<ExtensionStoreType>;
   extensions: Array<ExtensionType>;
+};
+
+export type FetchMangaAndChaptersInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  fetchChapters: Scalars['Boolean']['input'];
+  fetchManga: Scalars['Boolean']['input'];
+  id: Scalars['Int']['input'];
+};
+
+export type FetchMangaAndChaptersPayload = {
+  __typename?: 'FetchMangaAndChaptersPayload';
+  chapters: Array<ChapterType>;
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  manga: MangaType;
 };
 
 export type FetchMangaInput = {
@@ -1184,6 +1401,11 @@ export type MetaFilterInput = {
   value?: InputMaybe<StringFilterInput>;
 };
 
+export type MetaInput = {
+  key: Scalars['String']['input'];
+  value: Scalars['String']['input'];
+};
+
 export enum MetaOrderBy {
   Key = 'KEY',
   Value = 'VALUE'
@@ -1216,7 +1438,9 @@ export type MultiSelectListPreference = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  addExtensionStore?: Maybe<AddExtensionStorePayload>;
   bindTrack: BindTrackPayload;
+  bindTrackRecord?: Maybe<BindTrackRecordPayload>;
   clearCachedImages: ClearCachedImagesPayload;
   clearDownloader?: Maybe<ClearDownloaderPayload>;
   connectKoSyncAccount: KoSyncConnectPayload;
@@ -1224,20 +1448,28 @@ export type Mutation = {
   createCategory?: Maybe<CreateCategoryPayload>;
   deleteCategory?: Maybe<DeleteCategoryPayload>;
   deleteCategoryMeta?: Maybe<DeleteCategoryMetaPayload>;
+  deleteCategoryMetas?: Maybe<DeleteCategoryMetasPayload>;
   deleteChapterMeta?: Maybe<DeleteChapterMetaPayload>;
+  deleteChapterMetas?: Maybe<DeleteChapterMetasPayload>;
   deleteDownloadedChapter?: Maybe<DeleteDownloadedChapterPayload>;
   deleteDownloadedChapters?: Maybe<DeleteDownloadedChaptersPayload>;
   deleteGlobalMeta?: Maybe<DeleteGlobalMetaPayload>;
+  deleteGlobalMetas?: Maybe<DeleteGlobalMetasPayload>;
   deleteMangaMeta?: Maybe<DeleteMangaMetaPayload>;
+  deleteMangaMetas?: Maybe<DeleteMangaMetasPayload>;
   deleteSourceMeta?: Maybe<DeleteSourceMetaPayload>;
+  deleteSourceMetas?: Maybe<DeleteSourceMetasPayload>;
   dequeueChapterDownload?: Maybe<DequeueChapterDownloadPayload>;
   dequeueChapterDownloads?: Maybe<DequeueChapterDownloadsPayload>;
   enqueueChapterDownload?: Maybe<EnqueueChapterDownloadPayload>;
   enqueueChapterDownloads?: Maybe<EnqueueChapterDownloadsPayload>;
   fetchChapterPages?: Maybe<FetchChapterPagesPayload>;
+  /** @deprecated Deprecated in Tachiyomix 1.6, replace with fetchMangaAndChapters */
   fetchChapters?: Maybe<FetchChaptersPayload>;
   fetchExtensions?: Maybe<FetchExtensionsPayload>;
+  /** @deprecated Deprecated in Tachiyomix 1.6, replace with fetchMangaAndChapters */
   fetchManga?: Maybe<FetchMangaPayload>;
+  fetchMangaAndChapters?: Maybe<FetchMangaAndChaptersPayload>;
   fetchSourceManga?: Maybe<FetchSourceMangaPayload>;
   fetchTrack: FetchTrackPayload;
   installExternalExtension?: Maybe<InstallExternalExtensionPayload>;
@@ -1249,17 +1481,24 @@ export type Mutation = {
   pullKoSyncProgress?: Maybe<PullKoSyncProgressPayload>;
   pushKoSyncProgress?: Maybe<PushKoSyncProgressPayload>;
   refreshToken: RefreshTokenPayload;
+  removeExtensionStore?: Maybe<RemoveExtensionStorePayload>;
   reorderChapterDownload?: Maybe<ReorderChapterDownloadPayload>;
   resetSettings: ResetSettingsPayload;
   resetWebUIUpdateStatus?: Maybe<WebUiUpdateStatus>;
   restoreBackup: RestoreBackupPayload;
   setCategoryMeta?: Maybe<SetCategoryMetaPayload>;
+  setCategoryMetas?: Maybe<SetCategoryMetasPayload>;
   setChapterMeta?: Maybe<SetChapterMetaPayload>;
+  setChapterMetas?: Maybe<SetChapterMetasPayload>;
   setGlobalMeta?: Maybe<SetGlobalMetaPayload>;
+  setGlobalMetas?: Maybe<SetGlobalMetasPayload>;
   setMangaMeta?: Maybe<SetMangaMetaPayload>;
+  setMangaMetas?: Maybe<SetMangaMetasPayload>;
   setSettings: SetSettingsPayload;
   setSourceMeta?: Maybe<SetSourceMetaPayload>;
+  setSourceMetas?: Maybe<SetSourceMetasPayload>;
   startDownloader?: Maybe<StartDownloaderPayload>;
+  startSync: StartSyncPayload;
   stopDownloader?: Maybe<StopDownloaderPayload>;
   trackProgress?: Maybe<TrackProgressPayload>;
   unbindTrack: UnbindTrackPayload;
@@ -1284,8 +1523,18 @@ export type Mutation = {
 };
 
 
+export type MutationAddExtensionStoreArgs = {
+  input: AddExtensionStoreInput;
+};
+
+
 export type MutationBindTrackArgs = {
   input: BindTrackInput;
+};
+
+
+export type MutationBindTrackRecordArgs = {
+  input: BindTrackRecordInput;
 };
 
 
@@ -1324,8 +1573,18 @@ export type MutationDeleteCategoryMetaArgs = {
 };
 
 
+export type MutationDeleteCategoryMetasArgs = {
+  input: DeleteCategoryMetasInput;
+};
+
+
 export type MutationDeleteChapterMetaArgs = {
   input: DeleteChapterMetaInput;
+};
+
+
+export type MutationDeleteChapterMetasArgs = {
+  input: DeleteChapterMetasInput;
 };
 
 
@@ -1344,13 +1603,28 @@ export type MutationDeleteGlobalMetaArgs = {
 };
 
 
+export type MutationDeleteGlobalMetasArgs = {
+  input: DeleteGlobalMetasInput;
+};
+
+
 export type MutationDeleteMangaMetaArgs = {
   input: DeleteMangaMetaInput;
 };
 
 
+export type MutationDeleteMangaMetasArgs = {
+  input: DeleteMangaMetasInput;
+};
+
+
 export type MutationDeleteSourceMetaArgs = {
   input: DeleteSourceMetaInput;
+};
+
+
+export type MutationDeleteSourceMetasArgs = {
+  input: DeleteSourceMetasInput;
 };
 
 
@@ -1391,6 +1665,11 @@ export type MutationFetchExtensionsArgs = {
 
 export type MutationFetchMangaArgs = {
   input: FetchMangaInput;
+};
+
+
+export type MutationFetchMangaAndChaptersArgs = {
+  input: FetchMangaAndChaptersInput;
 };
 
 
@@ -1449,6 +1728,11 @@ export type MutationRefreshTokenArgs = {
 };
 
 
+export type MutationRemoveExtensionStoreArgs = {
+  input: RemoveExtensionStoreInput;
+};
+
+
 export type MutationReorderChapterDownloadArgs = {
   input: ReorderChapterDownloadInput;
 };
@@ -1469,8 +1753,18 @@ export type MutationSetCategoryMetaArgs = {
 };
 
 
+export type MutationSetCategoryMetasArgs = {
+  input: SetCategoryMetasInput;
+};
+
+
 export type MutationSetChapterMetaArgs = {
   input: SetChapterMetaInput;
+};
+
+
+export type MutationSetChapterMetasArgs = {
+  input: SetChapterMetasInput;
 };
 
 
@@ -1479,8 +1773,18 @@ export type MutationSetGlobalMetaArgs = {
 };
 
 
+export type MutationSetGlobalMetasArgs = {
+  input: SetGlobalMetasInput;
+};
+
+
 export type MutationSetMangaMetaArgs = {
   input: SetMangaMetaInput;
+};
+
+
+export type MutationSetMangaMetasArgs = {
+  input: SetMangaMetasInput;
 };
 
 
@@ -1494,8 +1798,18 @@ export type MutationSetSourceMetaArgs = {
 };
 
 
+export type MutationSetSourceMetasArgs = {
+  input: SetSourceMetasInput;
+};
+
+
 export type MutationStartDownloaderArgs = {
   input: StartDownloaderInput;
+};
+
+
+export type MutationStartSyncArgs = {
+  input: StartSyncInput;
 };
 
 
@@ -1603,7 +1917,7 @@ export type MutationUpdateWebUiArgs = {
   input: WebUiUpdateInput;
 };
 
-export type Node = CategoryMetaType | CategoryType | ChapterMetaType | ChapterType | DownloadType | DownloadUpdate | ExtensionType | GlobalMetaType | MangaMetaType | MangaType | PartialSettingsType | SettingsType | SourceMetaType | SourceType | TrackRecordType | TrackerType;
+export type Node = CategoryMetaType | CategoryType | ChapterMetaType | ChapterType | DownloadType | DownloadUpdate | ExtensionStoreType | ExtensionType | GlobalMetaType | MangaMetaType | MangaType | PartialSettingsType | SettingsType | SourceMetaType | SourceType | TrackRecordType | TrackerType;
 
 export type NodeList = {
   /** A list of edges which contains the [T] and cursor to aid in pagination. */
@@ -1678,6 +1992,7 @@ export type PartialSettingsType = Settings & {
   excludeEntryWithUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
   excludeNotStarted?: Maybe<Scalars['Boolean']['output']>;
   excludeUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+  /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations */
   extensionRepos?: Maybe<Array<Scalars['String']['output']>>;
   flareSolverrAsResponseFallback?: Maybe<Scalars['Boolean']['output']>;
   flareSolverrEnabled?: Maybe<Scalars['Boolean']['output']>;
@@ -1693,6 +2008,7 @@ export type PartialSettingsType = Settings & {
   jwtAudience?: Maybe<Scalars['String']['output']>;
   jwtRefreshExpiry?: Maybe<Scalars['Duration']['output']>;
   jwtTokenExpiry?: Maybe<Scalars['Duration']['output']>;
+  kcefEnabled?: Maybe<Scalars['Boolean']['output']>;
   koreaderSyncChecksumMethod?: Maybe<KoreaderSyncChecksumMethod>;
   /** @deprecated Moved to preference store. Is supposed to be random and gets auto generated, replace with MOVE TO PREFERENCES */
   koreaderSyncDeviceId?: Maybe<Scalars['String']['output']>;
@@ -1719,6 +2035,7 @@ export type PartialSettingsType = Settings & {
   opdsMarkAsReadOnDownload?: Maybe<Scalars['Boolean']['output']>;
   opdsShowOnlyDownloadedChapters?: Maybe<Scalars['Boolean']['output']>;
   opdsShowOnlyUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+  opdsSkipChapterMetadataFeed?: Maybe<Scalars['Boolean']['output']>;
   opdsUseBinaryFileSizes?: Maybe<Scalars['Boolean']['output']>;
   port?: Maybe<Scalars['Int']['output']>;
   serveConversions?: Maybe<Array<SettingsDownloadConversionType>>;
@@ -1728,6 +2045,15 @@ export type PartialSettingsType = Settings & {
   socksProxyPort?: Maybe<Scalars['String']['output']>;
   socksProxyUsername?: Maybe<Scalars['String']['output']>;
   socksProxyVersion?: Maybe<Scalars['Int']['output']>;
+  syncDataCategories?: Maybe<Scalars['Boolean']['output']>;
+  syncDataChapters?: Maybe<Scalars['Boolean']['output']>;
+  syncDataHistory?: Maybe<Scalars['Boolean']['output']>;
+  syncDataManga?: Maybe<Scalars['Boolean']['output']>;
+  syncDataTracking?: Maybe<Scalars['Boolean']['output']>;
+  syncInterval?: Maybe<Scalars['Duration']['output']>;
+  syncYomiApiKey?: Maybe<Scalars['String']['output']>;
+  syncYomiEnabled?: Maybe<Scalars['Boolean']['output']>;
+  syncYomiHost?: Maybe<Scalars['String']['output']>;
   systemTrayEnabled?: Maybe<Scalars['Boolean']['output']>;
   updateMangas?: Maybe<Scalars['Boolean']['output']>;
   useHikariConnectionPool?: Maybe<Scalars['Boolean']['output']>;
@@ -1768,7 +2094,6 @@ export type PartialSettingsTypeInput = {
   excludeEntryWithUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
   excludeNotStarted?: InputMaybe<Scalars['Boolean']['input']>;
   excludeUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
-  extensionRepos?: InputMaybe<Array<Scalars['String']['input']>>;
   flareSolverrAsResponseFallback?: InputMaybe<Scalars['Boolean']['input']>;
   flareSolverrEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   flareSolverrSessionName?: InputMaybe<Scalars['String']['input']>;
@@ -1781,6 +2106,7 @@ export type PartialSettingsTypeInput = {
   jwtAudience?: InputMaybe<Scalars['String']['input']>;
   jwtRefreshExpiry?: InputMaybe<Scalars['Duration']['input']>;
   jwtTokenExpiry?: InputMaybe<Scalars['Duration']['input']>;
+  kcefEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   koreaderSyncChecksumMethod?: InputMaybe<KoreaderSyncChecksumMethod>;
   koreaderSyncPercentageTolerance?: InputMaybe<Scalars['Float']['input']>;
   koreaderSyncStrategyBackward?: InputMaybe<KoreaderSyncConflictStrategy>;
@@ -1797,6 +2123,7 @@ export type PartialSettingsTypeInput = {
   opdsMarkAsReadOnDownload?: InputMaybe<Scalars['Boolean']['input']>;
   opdsShowOnlyDownloadedChapters?: InputMaybe<Scalars['Boolean']['input']>;
   opdsShowOnlyUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
+  opdsSkipChapterMetadataFeed?: InputMaybe<Scalars['Boolean']['input']>;
   opdsUseBinaryFileSizes?: InputMaybe<Scalars['Boolean']['input']>;
   port?: InputMaybe<Scalars['Int']['input']>;
   serveConversions?: InputMaybe<Array<SettingsDownloadConversionTypeInput>>;
@@ -1806,6 +2133,15 @@ export type PartialSettingsTypeInput = {
   socksProxyPort?: InputMaybe<Scalars['String']['input']>;
   socksProxyUsername?: InputMaybe<Scalars['String']['input']>;
   socksProxyVersion?: InputMaybe<Scalars['Int']['input']>;
+  syncDataCategories?: InputMaybe<Scalars['Boolean']['input']>;
+  syncDataChapters?: InputMaybe<Scalars['Boolean']['input']>;
+  syncDataHistory?: InputMaybe<Scalars['Boolean']['input']>;
+  syncDataManga?: InputMaybe<Scalars['Boolean']['input']>;
+  syncDataTracking?: InputMaybe<Scalars['Boolean']['input']>;
+  syncInterval?: InputMaybe<Scalars['Duration']['input']>;
+  syncYomiApiKey?: InputMaybe<Scalars['String']['input']>;
+  syncYomiEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  syncYomiHost?: InputMaybe<Scalars['String']['input']>;
   systemTrayEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   updateMangas?: InputMaybe<Scalars['Boolean']['input']>;
   useHikariConnectionPool?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1853,9 +2189,12 @@ export type Query = {
   checkForWebUIUpdate: WebUiUpdateCheck;
   downloadStatus: DownloadStatus;
   extension: ExtensionType;
+  extensionStore: ExtensionStoreType;
+  extensionStores: ExtensionStoreNodeList;
   extensions: ExtensionNodeList;
   getWebUIUpdateStatus: WebUiUpdateStatus;
   koSyncStatus: KoSyncStatusPayload;
+  lastSyncStatus?: Maybe<SyncStatus>;
   lastUpdateTimestamp: LastUpdateTimestampPayload;
   libraryUpdateStatus: LibraryUpdateStatus;
   manga: MangaType;
@@ -1886,8 +2225,6 @@ export type QueryCategoriesArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<CategoryOrderInput>>;
-  orderBy?: InputMaybe<CategoryOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -1910,13 +2247,28 @@ export type QueryChaptersArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<ChapterOrderInput>>;
-  orderBy?: InputMaybe<ChapterOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
 export type QueryExtensionArgs = {
   pkgName: Scalars['String']['input'];
+};
+
+
+export type QueryExtensionStoreArgs = {
+  indexUrl: Scalars['String']['input'];
+};
+
+
+export type QueryExtensionStoresArgs = {
+  after?: InputMaybe<Scalars['Cursor']['input']>;
+  before?: InputMaybe<Scalars['Cursor']['input']>;
+  condition?: InputMaybe<ExtensionStoreConditionInput>;
+  filter?: InputMaybe<ExtensionStoreFilterInput>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  last?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order?: InputMaybe<Array<ExtensionStoreOrderInput>>;
 };
 
 
@@ -1929,8 +2281,6 @@ export type QueryExtensionsArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<ExtensionOrderInput>>;
-  orderBy?: InputMaybe<ExtensionOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -1948,8 +2298,6 @@ export type QueryMangasArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<MangaOrderInput>>;
-  orderBy?: InputMaybe<MangaOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -1967,8 +2315,6 @@ export type QueryMetasArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<MetaOrderInput>>;
-  orderBy?: InputMaybe<MetaOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -1996,8 +2342,6 @@ export type QuerySourcesArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<SourceOrderInput>>;
-  orderBy?: InputMaybe<SourceOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -2015,8 +2359,6 @@ export type QueryTrackRecordsArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<TrackRecordOrderInput>>;
-  orderBy?: InputMaybe<TrackRecordOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -2033,8 +2375,6 @@ export type QueryTrackersArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   order?: InputMaybe<Array<TrackerOrderInput>>;
-  orderBy?: InputMaybe<TrackerOrderBy>;
-  orderByType?: InputMaybe<SortOrder>;
 };
 
 
@@ -2051,6 +2391,17 @@ export type RefreshTokenPayload = {
   __typename?: 'RefreshTokenPayload';
   accessToken: Scalars['String']['output'];
   clientMutationId?: Maybe<Scalars['String']['output']>;
+};
+
+export type RemoveExtensionStoreInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  indexUrl: Scalars['String']['input'];
+};
+
+export type RemoveExtensionStorePayload = {
+  __typename?: 'RemoveExtensionStorePayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  extensionStore?: Maybe<ExtensionStoreType>;
 };
 
 export type ReorderChapterDownloadInput = {
@@ -2121,6 +2472,23 @@ export type SetCategoryMetaPayload = {
   meta: CategoryMetaType;
 };
 
+export type SetCategoryMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<SetCategoryMetasItemInput>;
+};
+
+export type SetCategoryMetasItemInput = {
+  categoryIds: Array<Scalars['Int']['input']>;
+  metas: Array<MetaInput>;
+};
+
+export type SetCategoryMetasPayload = {
+  __typename?: 'SetCategoryMetasPayload';
+  categories: Array<CategoryType>;
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<CategoryMetaType>;
+};
+
 export type SetChapterMetaInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   meta: ChapterMetaTypeInput;
@@ -2130,6 +2498,23 @@ export type SetChapterMetaPayload = {
   __typename?: 'SetChapterMetaPayload';
   clientMutationId?: Maybe<Scalars['String']['output']>;
   meta: ChapterMetaType;
+};
+
+export type SetChapterMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<SetChapterMetasItemInput>;
+};
+
+export type SetChapterMetasItemInput = {
+  chapterIds: Array<Scalars['Int']['input']>;
+  metas: Array<MetaInput>;
+};
+
+export type SetChapterMetasPayload = {
+  __typename?: 'SetChapterMetasPayload';
+  chapters: Array<ChapterType>;
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<ChapterMetaType>;
 };
 
 export type SetGlobalMetaInput = {
@@ -2143,6 +2528,17 @@ export type SetGlobalMetaPayload = {
   meta: GlobalMetaType;
 };
 
+export type SetGlobalMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  metas: Array<MetaInput>;
+};
+
+export type SetGlobalMetasPayload = {
+  __typename?: 'SetGlobalMetasPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<GlobalMetaType>;
+};
+
 export type SetMangaMetaInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   meta: MangaMetaTypeInput;
@@ -2152,6 +2548,23 @@ export type SetMangaMetaPayload = {
   __typename?: 'SetMangaMetaPayload';
   clientMutationId?: Maybe<Scalars['String']['output']>;
   meta: MangaMetaType;
+};
+
+export type SetMangaMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<SetMangaMetasItemInput>;
+};
+
+export type SetMangaMetasItemInput = {
+  mangaIds: Array<Scalars['Int']['input']>;
+  metas: Array<MetaInput>;
+};
+
+export type SetMangaMetasPayload = {
+  __typename?: 'SetMangaMetasPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  mangas: Array<MangaType>;
+  metas: Array<MangaMetaType>;
 };
 
 export type SetSettingsInput = {
@@ -2174,6 +2587,23 @@ export type SetSourceMetaPayload = {
   __typename?: 'SetSourceMetaPayload';
   clientMutationId?: Maybe<Scalars['String']['output']>;
   meta: SourceMetaType;
+};
+
+export type SetSourceMetasInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  items: Array<SetSourceMetasItemInput>;
+};
+
+export type SetSourceMetasItemInput = {
+  metas: Array<MetaInput>;
+  sourceIds: Array<Scalars['LongString']['input']>;
+};
+
+export type SetSourceMetasPayload = {
+  __typename?: 'SetSourceMetasPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  metas: Array<SourceMetaType>;
+  sources: Array<SourceType>;
 };
 
 export type Settings = {
@@ -2215,6 +2645,7 @@ export type Settings = {
   excludeEntryWithUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
   excludeNotStarted?: Maybe<Scalars['Boolean']['output']>;
   excludeUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+  /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations */
   extensionRepos?: Maybe<Array<Scalars['String']['output']>>;
   flareSolverrAsResponseFallback?: Maybe<Scalars['Boolean']['output']>;
   flareSolverrEnabled?: Maybe<Scalars['Boolean']['output']>;
@@ -2230,6 +2661,7 @@ export type Settings = {
   jwtAudience?: Maybe<Scalars['String']['output']>;
   jwtRefreshExpiry?: Maybe<Scalars['Duration']['output']>;
   jwtTokenExpiry?: Maybe<Scalars['Duration']['output']>;
+  kcefEnabled?: Maybe<Scalars['Boolean']['output']>;
   koreaderSyncChecksumMethod?: Maybe<KoreaderSyncChecksumMethod>;
   /** @deprecated Moved to preference store. Is supposed to be random and gets auto generated, replace with MOVE TO PREFERENCES */
   koreaderSyncDeviceId?: Maybe<Scalars['String']['output']>;
@@ -2256,6 +2688,7 @@ export type Settings = {
   opdsMarkAsReadOnDownload?: Maybe<Scalars['Boolean']['output']>;
   opdsShowOnlyDownloadedChapters?: Maybe<Scalars['Boolean']['output']>;
   opdsShowOnlyUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+  opdsSkipChapterMetadataFeed?: Maybe<Scalars['Boolean']['output']>;
   opdsUseBinaryFileSizes?: Maybe<Scalars['Boolean']['output']>;
   port?: Maybe<Scalars['Int']['output']>;
   serveConversions?: Maybe<Array<SettingsDownloadConversion>>;
@@ -2265,6 +2698,15 @@ export type Settings = {
   socksProxyPort?: Maybe<Scalars['String']['output']>;
   socksProxyUsername?: Maybe<Scalars['String']['output']>;
   socksProxyVersion?: Maybe<Scalars['Int']['output']>;
+  syncDataCategories?: Maybe<Scalars['Boolean']['output']>;
+  syncDataChapters?: Maybe<Scalars['Boolean']['output']>;
+  syncDataHistory?: Maybe<Scalars['Boolean']['output']>;
+  syncDataManga?: Maybe<Scalars['Boolean']['output']>;
+  syncDataTracking?: Maybe<Scalars['Boolean']['output']>;
+  syncInterval?: Maybe<Scalars['Duration']['output']>;
+  syncYomiApiKey?: Maybe<Scalars['String']['output']>;
+  syncYomiEnabled?: Maybe<Scalars['Boolean']['output']>;
+  syncYomiHost?: Maybe<Scalars['String']['output']>;
   systemTrayEnabled?: Maybe<Scalars['Boolean']['output']>;
   updateMangas?: Maybe<Scalars['Boolean']['output']>;
   useHikariConnectionPool?: Maybe<Scalars['Boolean']['output']>;
@@ -2358,6 +2800,7 @@ export type SettingsType = Settings & {
   excludeEntryWithUnreadChapters: Scalars['Boolean']['output'];
   excludeNotStarted: Scalars['Boolean']['output'];
   excludeUnreadChapters: Scalars['Boolean']['output'];
+  /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations */
   extensionRepos: Array<Scalars['String']['output']>;
   flareSolverrAsResponseFallback: Scalars['Boolean']['output'];
   flareSolverrEnabled: Scalars['Boolean']['output'];
@@ -2373,6 +2816,7 @@ export type SettingsType = Settings & {
   jwtAudience: Scalars['String']['output'];
   jwtRefreshExpiry: Scalars['Duration']['output'];
   jwtTokenExpiry: Scalars['Duration']['output'];
+  kcefEnabled: Scalars['Boolean']['output'];
   koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod;
   /** @deprecated Moved to preference store. Is supposed to be random and gets auto generated, replace with MOVE TO PREFERENCES */
   koreaderSyncDeviceId: Scalars['String']['output'];
@@ -2399,6 +2843,7 @@ export type SettingsType = Settings & {
   opdsMarkAsReadOnDownload: Scalars['Boolean']['output'];
   opdsShowOnlyDownloadedChapters: Scalars['Boolean']['output'];
   opdsShowOnlyUnreadChapters: Scalars['Boolean']['output'];
+  opdsSkipChapterMetadataFeed: Scalars['Boolean']['output'];
   opdsUseBinaryFileSizes: Scalars['Boolean']['output'];
   port: Scalars['Int']['output'];
   serveConversions: Array<SettingsDownloadConversionType>;
@@ -2408,6 +2853,15 @@ export type SettingsType = Settings & {
   socksProxyPort: Scalars['String']['output'];
   socksProxyUsername: Scalars['String']['output'];
   socksProxyVersion: Scalars['Int']['output'];
+  syncDataCategories: Scalars['Boolean']['output'];
+  syncDataChapters: Scalars['Boolean']['output'];
+  syncDataHistory: Scalars['Boolean']['output'];
+  syncDataManga: Scalars['Boolean']['output'];
+  syncDataTracking: Scalars['Boolean']['output'];
+  syncInterval: Scalars['Duration']['output'];
+  syncYomiApiKey: Scalars['String']['output'];
+  syncYomiEnabled: Scalars['Boolean']['output'];
+  syncYomiHost: Scalars['String']['output'];
   systemTrayEnabled: Scalars['Boolean']['output'];
   updateMangas: Scalars['Boolean']['output'];
   useHikariConnectionPool: Scalars['Boolean']['output'];
@@ -2445,8 +2899,8 @@ export type SortSelectionInput = {
 };
 
 export type SourceConditionInput = {
+  contentWarning?: InputMaybe<ContentWarning>;
   id?: InputMaybe<Scalars['LongString']['input']>;
-  isNsfw?: InputMaybe<Scalars['Boolean']['input']>;
   lang?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
 };
@@ -2459,8 +2913,8 @@ export type SourceEdge = Edge & {
 
 export type SourceFilterInput = {
   and?: InputMaybe<Array<SourceFilterInput>>;
+  contentWarning?: InputMaybe<ContentWarningFilterInput>;
   id?: InputMaybe<LongFilterInput>;
-  isNsfw?: InputMaybe<BooleanFilterInput>;
   lang?: InputMaybe<StringFilterInput>;
   name?: InputMaybe<StringFilterInput>;
   not?: InputMaybe<SourceFilterInput>;
@@ -2511,13 +2965,17 @@ export type SourcePreferenceChangeInput = {
 
 export type SourceType = {
   __typename?: 'SourceType';
+  /** @deprecated , replace with homeUrl */
   baseUrl?: Maybe<Scalars['String']['output']>;
+  contentWarning: ContentWarning;
   displayName: Scalars['String']['output'];
   extension: ExtensionType;
   filters: Array<Filter>;
+  homeUrl?: Maybe<Scalars['String']['output']>;
   iconUrl: Scalars['String']['output'];
   id: Scalars['LongString']['output'];
   isConfigurable: Scalars['Boolean']['output'];
+  /** @deprecated , replace with contentWarning */
   isNsfw: Scalars['Boolean']['output'];
   lang: Scalars['String']['output'];
   manga: MangaNodeList;
@@ -2536,6 +2994,22 @@ export type StartDownloaderPayload = {
   clientMutationId?: Maybe<Scalars['String']['output']>;
   downloadStatus: DownloadStatus;
 };
+
+export type StartSyncInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type StartSyncPayload = {
+  __typename?: 'StartSyncPayload';
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  result: StartSyncResult;
+};
+
+export enum StartSyncResult {
+  Success = 'SUCCESS',
+  SyncDisabled = 'SYNC_DISABLED',
+  SyncInProgress = 'SYNC_IN_PROGRESS'
+}
 
 export type StopDownloaderInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
@@ -2629,6 +3103,7 @@ export type Subscription = {
   downloadChanged: DownloadStatus;
   downloadStatusChanged: DownloadUpdates;
   libraryUpdateStatusChanged: UpdaterUpdates;
+  syncStatusChanged: SyncStatus;
   /** @deprecated Replaced with updates, replace with updates(input) */
   updateStatusChanged: UpdateStatus;
   webUIUpdateStatusChange: WebUiUpdateStatus;
@@ -2659,6 +3134,26 @@ export type SyncConflictInfoType = {
   __typename?: 'SyncConflictInfoType';
   deviceName: Scalars['String']['output'];
   remotePage: Scalars['Int']['output'];
+};
+
+export enum SyncState {
+  CreatingBackup = 'CREATING_BACKUP',
+  Downloading = 'DOWNLOADING',
+  Error = 'ERROR',
+  Merging = 'MERGING',
+  Restoring = 'RESTORING',
+  Started = 'STARTED',
+  Success = 'SUCCESS',
+  Uploading = 'UPLOADING'
+}
+
+export type SyncStatus = {
+  __typename?: 'SyncStatus';
+  backupRestoreId?: Maybe<Scalars['String']['output']>;
+  endDate?: Maybe<Scalars['LongString']['output']>;
+  errorMessage?: Maybe<Scalars['String']['output']>;
+  startDate: Scalars['LongString']['output'];
+  state: SyncState;
 };
 
 export type TextFilter = {
@@ -3289,7 +3784,7 @@ export type MangaScreenFieldsFragment = { __typename?: 'MangaType', artist?: str
 
 export type MangaLibraryDuplicateScreenFieldsFragment = { __typename?: 'MangaType', description?: string | null, id: number, title: string, thumbnailUrl?: string | null, thumbnailUrlLastFetched?: string | null, inLibrary: boolean, initialized: boolean, sourceId: string, unreadCount: number, downloadCount: number, bookmarkCount: number, hasDuplicateChapters: boolean, chapters: { __typename?: 'ChapterNodeList', totalCount: number } };
 
-export type ServerSettingsFragment = { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, extensionRepos: Array<string>, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> };
+export type ServerSettingsFragment = { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> };
 
 export type SourceMetaFieldsFragment = { __typename?: 'SourceMetaType', sourceId: string, key: string, value: string };
 
@@ -3551,6 +4046,20 @@ export type InstallExternalExtensionMutationVariables = Exact<{
 
 export type InstallExternalExtensionMutation = { __typename?: 'Mutation', installExternalExtension?: { __typename?: 'InstallExternalExtensionPayload', extension: { __typename?: 'ExtensionType', pkgName: string, name: string, lang: string, versionCode: number, versionName: string, iconUrl: string, repo?: string | null, isNsfw: boolean, isInstalled: boolean, isObsolete: boolean, hasUpdate: boolean } } | null };
 
+export type AddExtensionStoreMutationVariables = Exact<{
+  indexUrl: Scalars['String']['input'];
+}>;
+
+
+export type AddExtensionStoreMutation = { __typename?: 'Mutation', addExtensionStore?: { __typename?: 'AddExtensionStorePayload', extensionStore: { __typename?: 'ExtensionStoreType', indexUrl: string, name: string, badgeLabel: string, isLegacy: boolean } } | null };
+
+export type RemoveExtensionStoreMutationVariables = Exact<{
+  indexUrl: Scalars['String']['input'];
+}>;
+
+
+export type RemoveExtensionStoreMutation = { __typename?: 'Mutation', removeExtensionStore?: { __typename?: 'RemoveExtensionStorePayload', extensionStore?: { __typename?: 'ExtensionStoreType', indexUrl: string } | null } | null };
+
 export type DeleteGlobalMetadataMutationVariables = Exact<{
   input: DeleteGlobalMetaInput;
 }>;
@@ -3666,14 +4175,14 @@ export type ResetServerSettingsMutationVariables = Exact<{
 }>;
 
 
-export type ResetServerSettingsMutation = { __typename?: 'Mutation', resetSettings: { __typename?: 'ResetSettingsPayload', settings: { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, extensionRepos: Array<string>, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> } } };
+export type ResetServerSettingsMutation = { __typename?: 'Mutation', resetSettings: { __typename?: 'ResetSettingsPayload', settings: { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> } } };
 
 export type UpdateServerSettingsMutationVariables = Exact<{
   input: SetSettingsInput;
 }>;
 
 
-export type UpdateServerSettingsMutation = { __typename?: 'Mutation', setSettings: { __typename?: 'SetSettingsPayload', settings: { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, extensionRepos: Array<string>, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> } } };
+export type UpdateServerSettingsMutation = { __typename?: 'Mutation', setSettings: { __typename?: 'SetSettingsPayload', settings: { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> } } };
 
 export type GetSourceMangasFetchMutationVariables = Exact<{
   input: FetchSourceMangaInput;
@@ -3936,6 +4445,11 @@ export type GetExtensionsQueryVariables = Exact<{
 
 export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionNodeList', totalCount: number, nodes: Array<{ __typename?: 'ExtensionType', pkgName: string, name: string, lang: string, versionCode: number, versionName: string, iconUrl: string, repo?: string | null, isNsfw: boolean, isInstalled: boolean, isObsolete: boolean, hasUpdate: boolean }>, pageInfo: { __typename?: 'PageInfo', endCursor?: string | null, hasNextPage: boolean, hasPreviousPage: boolean, startCursor?: string | null } } };
 
+export type GetExtensionStoresQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetExtensionStoresQuery = { __typename?: 'Query', extensionStores: { __typename?: 'ExtensionStoreNodeList', totalCount: number, nodes: Array<{ __typename?: 'ExtensionStoreType', indexUrl: string, name: string, badgeLabel: string, isLegacy: boolean, contactWebsite: string, contactDiscord?: string | null }> } };
+
 export type GetGlobalMetadataQueryVariables = Exact<{
   key: Scalars['String']['input'];
 }>;
@@ -4077,7 +4591,7 @@ export type GetWebuiUpdateStatusQuery = { __typename?: 'Query', getWebUIUpdateSt
 export type GetServerSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetServerSettingsQuery = { __typename?: 'Query', settings: { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, extensionRepos: Array<string>, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> } };
+export type GetServerSettingsQuery = { __typename?: 'Query', settings: { __typename?: 'SettingsType', ip: string, port: number, socksProxyEnabled: boolean, socksProxyVersion: number, socksProxyHost: string, socksProxyPort: string, socksProxyUsername: string, socksProxyPassword: string, webUIFlavor: WebUiFlavor, initialOpenInBrowserEnabled: boolean, webUIInterface: WebUiInterface, electronPath: string, webUIChannel: WebUiChannel, webUIUpdateCheckInterval: number, downloadAsCbz: boolean, downloadsPath: string, autoDownloadNewChapters: boolean, excludeEntryWithUnreadChapters: boolean, autoDownloadNewChaptersLimit: number, autoDownloadIgnoreReUploads: boolean, maxSourcesInParallel: number, excludeUnreadChapters: boolean, excludeNotStarted: boolean, excludeCompleted: boolean, globalUpdateInterval: number, updateMangas: boolean, authMode: AuthMode, authPassword: string, authUsername: string, jwtAudience: string, jwtTokenExpiry: string, jwtRefreshExpiry: string, debugLogsEnabled: boolean, systemTrayEnabled: boolean, maxLogFileSize: string, maxLogFiles: number, maxLogFolderSize: string, backupPath: string, backupTime: string, backupInterval: number, backupTTL: number, localSourcePath: string, flareSolverrEnabled: boolean, flareSolverrUrl: string, flareSolverrTimeout: number, flareSolverrSessionName: string, flareSolverrSessionTtl: number, flareSolverrAsResponseFallback: boolean, opdsUseBinaryFileSizes: boolean, opdsItemsPerPage: number, opdsEnablePageReadProgress: boolean, opdsMarkAsReadOnDownload: boolean, opdsShowOnlyUnreadChapters: boolean, opdsShowOnlyDownloadedChapters: boolean, opdsChapterSortOrder: SortOrder, koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod, koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy, koreaderSyncStrategyForward: KoreaderSyncConflictStrategy, koreaderSyncPercentageTolerance: number, databaseType: DatabaseType, databaseUrl: string, databaseUsername: string, databasePassword: string, downloadConversions: Array<{ __typename?: 'SettingsDownloadConversionType', mimeType: string, target: string, compressionLevel?: number | null }> } };
 
 export type GetSourceBrowseQueryVariables = Exact<{
   id: Scalars['LongString']['input'];

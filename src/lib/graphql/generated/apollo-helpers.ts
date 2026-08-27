@@ -14,10 +14,16 @@ export type AboutServerPayloadFieldPolicy = {
 	revision?: FieldPolicy<any> | FieldReadFunction<any>,
 	version?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type AboutWebUIKeySpecifier = ('channel' | 'tag' | AboutWebUIKeySpecifier)[];
+export type AboutWebUIKeySpecifier = ('channel' | 'tag' | 'updateTimestamp' | AboutWebUIKeySpecifier)[];
 export type AboutWebUIFieldPolicy = {
 	channel?: FieldPolicy<any> | FieldReadFunction<any>,
-	tag?: FieldPolicy<any> | FieldReadFunction<any>
+	tag?: FieldPolicy<any> | FieldReadFunction<any>,
+	updateTimestamp?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type AddExtensionStorePayloadKeySpecifier = ('clientMutationId' | 'extensionStore' | AddExtensionStorePayloadKeySpecifier)[];
+export type AddExtensionStorePayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionStore?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type BackupRestoreStatusKeySpecifier = ('mangaProgress' | 'state' | 'totalManga' | BackupRestoreStatusKeySpecifier)[];
 export type BackupRestoreStatusFieldPolicy = {
@@ -27,6 +33,11 @@ export type BackupRestoreStatusFieldPolicy = {
 };
 export type BindTrackPayloadKeySpecifier = ('clientMutationId' | 'trackRecord' | BindTrackPayloadKeySpecifier)[];
 export type BindTrackPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	trackRecord?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type BindTrackRecordPayloadKeySpecifier = ('clientMutationId' | 'trackRecord' | BindTrackRecordPayloadKeySpecifier)[];
+export type BindTrackRecordPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	trackRecord?: FieldPolicy<any> | FieldReadFunction<any>
 };
@@ -154,6 +165,12 @@ export type DeleteCategoryMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
 };
+export type DeleteCategoryMetasPayloadKeySpecifier = ('categories' | 'clientMutationId' | 'metas' | DeleteCategoryMetasPayloadKeySpecifier)[];
+export type DeleteCategoryMetasPayloadFieldPolicy = {
+	categories?: FieldPolicy<any> | FieldReadFunction<any>,
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
+};
 export type DeleteCategoryPayloadKeySpecifier = ('category' | 'clientMutationId' | 'mangas' | DeleteCategoryPayloadKeySpecifier)[];
 export type DeleteCategoryPayloadFieldPolicy = {
 	category?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -165,6 +182,12 @@ export type DeleteChapterMetaPayloadFieldPolicy = {
 	chapter?: FieldPolicy<any> | FieldReadFunction<any>,
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type DeleteChapterMetasPayloadKeySpecifier = ('chapters' | 'clientMutationId' | 'metas' | DeleteChapterMetasPayloadKeySpecifier)[];
+export type DeleteChapterMetasPayloadFieldPolicy = {
+	chapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type DeleteDownloadedChapterPayloadKeySpecifier = ('chapters' | 'clientMutationId' | DeleteDownloadedChapterPayloadKeySpecifier)[];
 export type DeleteDownloadedChapterPayloadFieldPolicy = {
@@ -181,17 +204,34 @@ export type DeleteGlobalMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
 };
+export type DeleteGlobalMetasPayloadKeySpecifier = ('clientMutationId' | 'metas' | DeleteGlobalMetasPayloadKeySpecifier)[];
+export type DeleteGlobalMetasPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
+};
 export type DeleteMangaMetaPayloadKeySpecifier = ('clientMutationId' | 'manga' | 'meta' | DeleteMangaMetaPayloadKeySpecifier)[];
 export type DeleteMangaMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	manga?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
 };
+export type DeleteMangaMetasPayloadKeySpecifier = ('clientMutationId' | 'mangas' | 'metas' | DeleteMangaMetasPayloadKeySpecifier)[];
+export type DeleteMangaMetasPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	mangas?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
+};
 export type DeleteSourceMetaPayloadKeySpecifier = ('clientMutationId' | 'meta' | 'source' | DeleteSourceMetaPayloadKeySpecifier)[];
 export type DeleteSourceMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>,
 	source?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type DeleteSourceMetasPayloadKeySpecifier = ('clientMutationId' | 'metas' | 'sources' | DeleteSourceMetasPayloadKeySpecifier)[];
+export type DeleteSourceMetasPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>,
+	sources?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type DequeueChapterDownloadPayloadKeySpecifier = ('clientMutationId' | 'downloadStatus' | DequeueChapterDownloadPayloadKeySpecifier)[];
 export type DequeueChapterDownloadPayloadFieldPolicy = {
@@ -281,20 +321,51 @@ export type ExtensionNodeListFieldPolicy = {
 	pageInfo?: FieldPolicy<any> | FieldReadFunction<any>,
 	totalCount?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type ExtensionTypeKeySpecifier = ('apkName' | 'hasUpdate' | 'iconUrl' | 'isInstalled' | 'isNsfw' | 'isObsolete' | 'lang' | 'name' | 'pkgName' | 'repo' | 'source' | 'versionCode' | 'versionName' | ExtensionTypeKeySpecifier)[];
+export type ExtensionStoreEdgeKeySpecifier = ('cursor' | 'node' | ExtensionStoreEdgeKeySpecifier)[];
+export type ExtensionStoreEdgeFieldPolicy = {
+	cursor?: FieldPolicy<any> | FieldReadFunction<any>,
+	node?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type ExtensionStoreNodeListKeySpecifier = ('edges' | 'nodes' | 'pageInfo' | 'totalCount' | ExtensionStoreNodeListKeySpecifier)[];
+export type ExtensionStoreNodeListFieldPolicy = {
+	edges?: FieldPolicy<any> | FieldReadFunction<any>,
+	nodes?: FieldPolicy<any> | FieldReadFunction<any>,
+	pageInfo?: FieldPolicy<any> | FieldReadFunction<any>,
+	totalCount?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type ExtensionStoreTypeKeySpecifier = ('badgeLabel' | 'contactDiscord' | 'contactWebsite' | 'extensionListUrl' | 'extensions' | 'indexUrl' | 'isLegacy' | 'name' | 'signingKey' | ExtensionStoreTypeKeySpecifier)[];
+export type ExtensionStoreTypeFieldPolicy = {
+	badgeLabel?: FieldPolicy<any> | FieldReadFunction<any>,
+	contactDiscord?: FieldPolicy<any> | FieldReadFunction<any>,
+	contactWebsite?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionListUrl?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensions?: FieldPolicy<any> | FieldReadFunction<any>,
+	indexUrl?: FieldPolicy<any> | FieldReadFunction<any>,
+	isLegacy?: FieldPolicy<any> | FieldReadFunction<any>,
+	name?: FieldPolicy<any> | FieldReadFunction<any>,
+	signingKey?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type ExtensionTypeKeySpecifier = ('apkName' | 'apkUrl' | 'contentWarning' | 'extensionLib' | 'extensionStore' | 'hasUpdate' | 'iconUrl' | 'isInstalled' | 'isNsfw' | 'isObsolete' | 'jarUrl' | 'lang' | 'name' | 'pkgName' | 'repo' | 'source' | 'storeIndexUrl' | 'versionCode' | 'versionCodeLong' | 'versionName' | ExtensionTypeKeySpecifier)[];
 export type ExtensionTypeFieldPolicy = {
 	apkName?: FieldPolicy<any> | FieldReadFunction<any>,
+	apkUrl?: FieldPolicy<any> | FieldReadFunction<any>,
+	contentWarning?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionLib?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionStore?: FieldPolicy<any> | FieldReadFunction<any>,
 	hasUpdate?: FieldPolicy<any> | FieldReadFunction<any>,
 	iconUrl?: FieldPolicy<any> | FieldReadFunction<any>,
 	isInstalled?: FieldPolicy<any> | FieldReadFunction<any>,
 	isNsfw?: FieldPolicy<any> | FieldReadFunction<any>,
 	isObsolete?: FieldPolicy<any> | FieldReadFunction<any>,
+	jarUrl?: FieldPolicy<any> | FieldReadFunction<any>,
 	lang?: FieldPolicy<any> | FieldReadFunction<any>,
 	name?: FieldPolicy<any> | FieldReadFunction<any>,
 	pkgName?: FieldPolicy<any> | FieldReadFunction<any>,
 	repo?: FieldPolicy<any> | FieldReadFunction<any>,
 	source?: FieldPolicy<any> | FieldReadFunction<any>,
+	storeIndexUrl?: FieldPolicy<any> | FieldReadFunction<any>,
 	versionCode?: FieldPolicy<any> | FieldReadFunction<any>,
+	versionCodeLong?: FieldPolicy<any> | FieldReadFunction<any>,
 	versionName?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type FetchChapterPagesPayloadKeySpecifier = ('chapter' | 'clientMutationId' | 'pages' | 'syncConflict' | FetchChapterPagesPayloadKeySpecifier)[];
@@ -309,10 +380,17 @@ export type FetchChaptersPayloadFieldPolicy = {
 	chapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type FetchExtensionsPayloadKeySpecifier = ('clientMutationId' | 'extensions' | FetchExtensionsPayloadKeySpecifier)[];
+export type FetchExtensionsPayloadKeySpecifier = ('clientMutationId' | 'extensionStores' | 'extensions' | FetchExtensionsPayloadKeySpecifier)[];
 export type FetchExtensionsPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionStores?: FieldPolicy<any> | FieldReadFunction<any>,
 	extensions?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type FetchMangaAndChaptersPayloadKeySpecifier = ('chapters' | 'clientMutationId' | 'manga' | FetchMangaAndChaptersPayloadKeySpecifier)[];
+export type FetchMangaAndChaptersPayloadFieldPolicy = {
+	chapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	manga?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type FetchMangaPayloadKeySpecifier = ('clientMutationId' | 'manga' | FetchMangaPayloadKeySpecifier)[];
 export type FetchMangaPayloadFieldPolicy = {
@@ -505,9 +583,11 @@ export type MultiSelectListPreferenceFieldPolicy = {
 	title?: FieldPolicy<any> | FieldReadFunction<any>,
 	visible?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type MutationKeySpecifier = ('bindTrack' | 'clearCachedImages' | 'clearDownloader' | 'connectKoSyncAccount' | 'createBackup' | 'createCategory' | 'deleteCategory' | 'deleteCategoryMeta' | 'deleteChapterMeta' | 'deleteDownloadedChapter' | 'deleteDownloadedChapters' | 'deleteGlobalMeta' | 'deleteMangaMeta' | 'deleteSourceMeta' | 'dequeueChapterDownload' | 'dequeueChapterDownloads' | 'enqueueChapterDownload' | 'enqueueChapterDownloads' | 'fetchChapterPages' | 'fetchChapters' | 'fetchExtensions' | 'fetchManga' | 'fetchSourceManga' | 'fetchTrack' | 'installExternalExtension' | 'login' | 'loginTrackerCredentials' | 'loginTrackerOAuth' | 'logoutKoSyncAccount' | 'logoutTracker' | 'pullKoSyncProgress' | 'pushKoSyncProgress' | 'refreshToken' | 'reorderChapterDownload' | 'resetSettings' | 'resetWebUIUpdateStatus' | 'restoreBackup' | 'setCategoryMeta' | 'setChapterMeta' | 'setGlobalMeta' | 'setMangaMeta' | 'setSettings' | 'setSourceMeta' | 'startDownloader' | 'stopDownloader' | 'trackProgress' | 'unbindTrack' | 'updateCategories' | 'updateCategory' | 'updateCategoryManga' | 'updateCategoryOrder' | 'updateChapter' | 'updateChapters' | 'updateExtension' | 'updateExtensions' | 'updateLibrary' | 'updateLibraryManga' | 'updateManga' | 'updateMangaCategories' | 'updateMangas' | 'updateMangasCategories' | 'updateSourcePreference' | 'updateStop' | 'updateTrack' | 'updateWebUI' | MutationKeySpecifier)[];
+export type MutationKeySpecifier = ('addExtensionStore' | 'bindTrack' | 'bindTrackRecord' | 'clearCachedImages' | 'clearDownloader' | 'connectKoSyncAccount' | 'createBackup' | 'createCategory' | 'deleteCategory' | 'deleteCategoryMeta' | 'deleteCategoryMetas' | 'deleteChapterMeta' | 'deleteChapterMetas' | 'deleteDownloadedChapter' | 'deleteDownloadedChapters' | 'deleteGlobalMeta' | 'deleteGlobalMetas' | 'deleteMangaMeta' | 'deleteMangaMetas' | 'deleteSourceMeta' | 'deleteSourceMetas' | 'dequeueChapterDownload' | 'dequeueChapterDownloads' | 'enqueueChapterDownload' | 'enqueueChapterDownloads' | 'fetchChapterPages' | 'fetchChapters' | 'fetchExtensions' | 'fetchManga' | 'fetchMangaAndChapters' | 'fetchSourceManga' | 'fetchTrack' | 'installExternalExtension' | 'login' | 'loginTrackerCredentials' | 'loginTrackerOAuth' | 'logoutKoSyncAccount' | 'logoutTracker' | 'pullKoSyncProgress' | 'pushKoSyncProgress' | 'refreshToken' | 'removeExtensionStore' | 'reorderChapterDownload' | 'resetSettings' | 'resetWebUIUpdateStatus' | 'restoreBackup' | 'setCategoryMeta' | 'setCategoryMetas' | 'setChapterMeta' | 'setChapterMetas' | 'setGlobalMeta' | 'setGlobalMetas' | 'setMangaMeta' | 'setMangaMetas' | 'setSettings' | 'setSourceMeta' | 'setSourceMetas' | 'startDownloader' | 'startSync' | 'stopDownloader' | 'trackProgress' | 'unbindTrack' | 'updateCategories' | 'updateCategory' | 'updateCategoryManga' | 'updateCategoryOrder' | 'updateChapter' | 'updateChapters' | 'updateExtension' | 'updateExtensions' | 'updateLibrary' | 'updateLibraryManga' | 'updateManga' | 'updateMangaCategories' | 'updateMangas' | 'updateMangasCategories' | 'updateSourcePreference' | 'updateStop' | 'updateTrack' | 'updateWebUI' | MutationKeySpecifier)[];
 export type MutationFieldPolicy = {
+	addExtensionStore?: FieldPolicy<any> | FieldReadFunction<any>,
 	bindTrack?: FieldPolicy<any> | FieldReadFunction<any>,
+	bindTrackRecord?: FieldPolicy<any> | FieldReadFunction<any>,
 	clearCachedImages?: FieldPolicy<any> | FieldReadFunction<any>,
 	clearDownloader?: FieldPolicy<any> | FieldReadFunction<any>,
 	connectKoSyncAccount?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -515,12 +595,17 @@ export type MutationFieldPolicy = {
 	createCategory?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteCategory?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteCategoryMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	deleteCategoryMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteChapterMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	deleteChapterMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteDownloadedChapter?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteGlobalMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	deleteGlobalMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteMangaMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	deleteMangaMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	deleteSourceMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	deleteSourceMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	dequeueChapterDownload?: FieldPolicy<any> | FieldReadFunction<any>,
 	dequeueChapterDownloads?: FieldPolicy<any> | FieldReadFunction<any>,
 	enqueueChapterDownload?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -529,6 +614,7 @@ export type MutationFieldPolicy = {
 	fetchChapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	fetchExtensions?: FieldPolicy<any> | FieldReadFunction<any>,
 	fetchManga?: FieldPolicy<any> | FieldReadFunction<any>,
+	fetchMangaAndChapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	fetchSourceManga?: FieldPolicy<any> | FieldReadFunction<any>,
 	fetchTrack?: FieldPolicy<any> | FieldReadFunction<any>,
 	installExternalExtension?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -540,17 +626,24 @@ export type MutationFieldPolicy = {
 	pullKoSyncProgress?: FieldPolicy<any> | FieldReadFunction<any>,
 	pushKoSyncProgress?: FieldPolicy<any> | FieldReadFunction<any>,
 	refreshToken?: FieldPolicy<any> | FieldReadFunction<any>,
+	removeExtensionStore?: FieldPolicy<any> | FieldReadFunction<any>,
 	reorderChapterDownload?: FieldPolicy<any> | FieldReadFunction<any>,
 	resetSettings?: FieldPolicy<any> | FieldReadFunction<any>,
 	resetWebUIUpdateStatus?: FieldPolicy<any> | FieldReadFunction<any>,
 	restoreBackup?: FieldPolicy<any> | FieldReadFunction<any>,
 	setCategoryMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	setCategoryMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	setChapterMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	setChapterMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	setGlobalMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	setGlobalMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	setMangaMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	setMangaMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	setSettings?: FieldPolicy<any> | FieldReadFunction<any>,
 	setSourceMeta?: FieldPolicy<any> | FieldReadFunction<any>,
+	setSourceMetas?: FieldPolicy<any> | FieldReadFunction<any>,
 	startDownloader?: FieldPolicy<any> | FieldReadFunction<any>,
+	startSync?: FieldPolicy<any> | FieldReadFunction<any>,
 	stopDownloader?: FieldPolicy<any> | FieldReadFunction<any>,
 	trackProgress?: FieldPolicy<any> | FieldReadFunction<any>,
 	unbindTrack?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -587,7 +680,7 @@ export type PageInfoFieldPolicy = {
 	hasPreviousPage?: FieldPolicy<any> | FieldReadFunction<any>,
 	startCursor?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type PartialSettingsTypeKeySpecifier = ('authMode' | 'authPassword' | 'authUsername' | 'autoBackupIncludeCategories' | 'autoBackupIncludeChapters' | 'autoBackupIncludeClientData' | 'autoBackupIncludeHistory' | 'autoBackupIncludeManga' | 'autoBackupIncludeServerSettings' | 'autoBackupIncludeTracking' | 'autoDownloadAheadLimit' | 'autoDownloadIgnoreReUploads' | 'autoDownloadNewChapters' | 'autoDownloadNewChaptersLimit' | 'backupInterval' | 'backupPath' | 'backupTTL' | 'backupTime' | 'basicAuthEnabled' | 'basicAuthPassword' | 'basicAuthUsername' | 'databasePassword' | 'databaseType' | 'databaseUrl' | 'databaseUsername' | 'debugLogsEnabled' | 'downloadAsCbz' | 'downloadConversions' | 'downloadsPath' | 'electronPath' | 'excludeCompleted' | 'excludeEntryWithUnreadChapters' | 'excludeNotStarted' | 'excludeUnreadChapters' | 'extensionRepos' | 'flareSolverrAsResponseFallback' | 'flareSolverrEnabled' | 'flareSolverrSessionName' | 'flareSolverrSessionTtl' | 'flareSolverrTimeout' | 'flareSolverrUrl' | 'globalUpdateInterval' | 'gqlDebugLogsEnabled' | 'initialOpenInBrowserEnabled' | 'ip' | 'jwtAudience' | 'jwtRefreshExpiry' | 'jwtTokenExpiry' | 'koreaderSyncChecksumMethod' | 'koreaderSyncDeviceId' | 'koreaderSyncPercentageTolerance' | 'koreaderSyncServerUrl' | 'koreaderSyncStrategy' | 'koreaderSyncStrategyBackward' | 'koreaderSyncStrategyForward' | 'koreaderSyncUserkey' | 'koreaderSyncUsername' | 'localSourcePath' | 'maxLogFileSize' | 'maxLogFiles' | 'maxLogFolderSize' | 'maxSourcesInParallel' | 'opdsCbzMimetype' | 'opdsChapterSortOrder' | 'opdsEnablePageReadProgress' | 'opdsItemsPerPage' | 'opdsMarkAsReadOnDownload' | 'opdsShowOnlyDownloadedChapters' | 'opdsShowOnlyUnreadChapters' | 'opdsUseBinaryFileSizes' | 'port' | 'serveConversions' | 'socksProxyEnabled' | 'socksProxyHost' | 'socksProxyPassword' | 'socksProxyPort' | 'socksProxyUsername' | 'socksProxyVersion' | 'systemTrayEnabled' | 'updateMangas' | 'useHikariConnectionPool' | 'webUIChannel' | 'webUIFlavor' | 'webUIInterface' | 'webUIUpdateCheckInterval' | PartialSettingsTypeKeySpecifier)[];
+export type PartialSettingsTypeKeySpecifier = ('authMode' | 'authPassword' | 'authUsername' | 'autoBackupIncludeCategories' | 'autoBackupIncludeChapters' | 'autoBackupIncludeClientData' | 'autoBackupIncludeHistory' | 'autoBackupIncludeManga' | 'autoBackupIncludeServerSettings' | 'autoBackupIncludeTracking' | 'autoDownloadAheadLimit' | 'autoDownloadIgnoreReUploads' | 'autoDownloadNewChapters' | 'autoDownloadNewChaptersLimit' | 'backupInterval' | 'backupPath' | 'backupTTL' | 'backupTime' | 'basicAuthEnabled' | 'basicAuthPassword' | 'basicAuthUsername' | 'databasePassword' | 'databaseType' | 'databaseUrl' | 'databaseUsername' | 'debugLogsEnabled' | 'downloadAsCbz' | 'downloadConversions' | 'downloadsPath' | 'electronPath' | 'excludeCompleted' | 'excludeEntryWithUnreadChapters' | 'excludeNotStarted' | 'excludeUnreadChapters' | 'extensionRepos' | 'flareSolverrAsResponseFallback' | 'flareSolverrEnabled' | 'flareSolverrSessionName' | 'flareSolverrSessionTtl' | 'flareSolverrTimeout' | 'flareSolverrUrl' | 'globalUpdateInterval' | 'gqlDebugLogsEnabled' | 'initialOpenInBrowserEnabled' | 'ip' | 'jwtAudience' | 'jwtRefreshExpiry' | 'jwtTokenExpiry' | 'kcefEnabled' | 'koreaderSyncChecksumMethod' | 'koreaderSyncDeviceId' | 'koreaderSyncPercentageTolerance' | 'koreaderSyncServerUrl' | 'koreaderSyncStrategy' | 'koreaderSyncStrategyBackward' | 'koreaderSyncStrategyForward' | 'koreaderSyncUserkey' | 'koreaderSyncUsername' | 'localSourcePath' | 'maxLogFileSize' | 'maxLogFiles' | 'maxLogFolderSize' | 'maxSourcesInParallel' | 'opdsCbzMimetype' | 'opdsChapterSortOrder' | 'opdsEnablePageReadProgress' | 'opdsItemsPerPage' | 'opdsMarkAsReadOnDownload' | 'opdsShowOnlyDownloadedChapters' | 'opdsShowOnlyUnreadChapters' | 'opdsSkipChapterMetadataFeed' | 'opdsUseBinaryFileSizes' | 'port' | 'serveConversions' | 'socksProxyEnabled' | 'socksProxyHost' | 'socksProxyPassword' | 'socksProxyPort' | 'socksProxyUsername' | 'socksProxyVersion' | 'syncDataCategories' | 'syncDataChapters' | 'syncDataHistory' | 'syncDataManga' | 'syncDataTracking' | 'syncInterval' | 'syncYomiApiKey' | 'syncYomiEnabled' | 'syncYomiHost' | 'systemTrayEnabled' | 'updateMangas' | 'useHikariConnectionPool' | 'webUIChannel' | 'webUIFlavor' | 'webUIInterface' | 'webUIUpdateCheckInterval' | PartialSettingsTypeKeySpecifier)[];
 export type PartialSettingsTypeFieldPolicy = {
 	authMode?: FieldPolicy<any> | FieldReadFunction<any>,
 	authPassword?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -637,6 +730,7 @@ export type PartialSettingsTypeFieldPolicy = {
 	jwtAudience?: FieldPolicy<any> | FieldReadFunction<any>,
 	jwtRefreshExpiry?: FieldPolicy<any> | FieldReadFunction<any>,
 	jwtTokenExpiry?: FieldPolicy<any> | FieldReadFunction<any>,
+	kcefEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncChecksumMethod?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncDeviceId?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -658,6 +752,7 @@ export type PartialSettingsTypeFieldPolicy = {
 	opdsMarkAsReadOnDownload?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsShowOnlyDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsShowOnlyUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	opdsSkipChapterMetadataFeed?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsUseBinaryFileSizes?: FieldPolicy<any> | FieldReadFunction<any>,
 	port?: FieldPolicy<any> | FieldReadFunction<any>,
 	serveConversions?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -667,6 +762,15 @@ export type PartialSettingsTypeFieldPolicy = {
 	socksProxyPort?: FieldPolicy<any> | FieldReadFunction<any>,
 	socksProxyUsername?: FieldPolicy<any> | FieldReadFunction<any>,
 	socksProxyVersion?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataCategories?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataChapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataHistory?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataManga?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataTracking?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncInterval?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiApiKey?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiHost?: FieldPolicy<any> | FieldReadFunction<any>,
 	systemTrayEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
 	updateMangas?: FieldPolicy<any> | FieldReadFunction<any>,
 	useHikariConnectionPool?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -687,31 +791,34 @@ export type PushKoSyncProgressPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	success?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type QueryKeySpecifier = ('aboutServer' | 'aboutWebUI' | 'categories' | 'category' | 'chapter' | 'chapters' | 'checkForServerUpdates' | 'checkForWebUIUpdate' | 'downloadStatus' | 'extension' | 'extensions' | 'getWebUIUpdateStatus' | 'koSyncStatus' | 'lastUpdateTimestamp' | 'libraryUpdateStatus' | 'manga' | 'mangas' | 'meta' | 'metas' | 'restoreStatus' | 'searchTracker' | 'settings' | 'source' | 'sources' | 'trackRecord' | 'trackRecords' | 'tracker' | 'trackers' | 'updateStatus' | 'validateBackup' | QueryKeySpecifier)[];
+export type QueryKeySpecifier = ('aboutServer' | 'aboutWebUI' | 'categories' | 'category' | 'chapter' | 'chapters' | 'checkForServerUpdates' | 'checkForWebUIUpdate' | 'downloadStatus' | 'extension' | 'extensionStore' | 'extensionStores' | 'extensions' | 'getWebUIUpdateStatus' | 'koSyncStatus' | 'lastSyncStatus' | 'lastUpdateTimestamp' | 'libraryUpdateStatus' | 'manga' | 'mangas' | 'meta' | 'metas' | 'restoreStatus' | 'searchTracker' | 'settings' | 'source' | 'sources' | 'trackRecord' | 'trackRecords' | 'tracker' | 'trackers' | 'updateStatus' | 'validateBackup' | QueryKeySpecifier)[];
 export type QueryFieldPolicy = {
 	aboutServer?: FieldPolicy<any> | FieldReadFunction<any>,
 	aboutWebUI?: FieldPolicy<any> | FieldReadFunction<any>,
 	categories?: FieldPolicy<any> | FieldReadFunction<any>,
 	category?: FieldPolicy<any> | FieldReadFunction<any>,
 	chapter?: FieldPolicy<any> | FieldReadFunction<any>,
-	chapters?: FieldPolicy<GetChaptersMangaQuery['chapters']> | FieldReadFunction<GetChaptersMangaQuery['chapters']>,
+	chapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	checkForServerUpdates?: FieldPolicy<any> | FieldReadFunction<any>,
 	checkForWebUIUpdate?: FieldPolicy<any> | FieldReadFunction<any>,
-	downloadStatus?: FieldPolicy<Reference, Reference, Reference, FieldFunctionOptions<GetDownloadStatusQueryVariables>> | FieldReadFunction<Reference, Reference, FieldFunctionOptions<GetDownloadStatusQueryVariables>>,
+	downloadStatus?: FieldPolicy<any> | FieldReadFunction<any>,
 	extension?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionStore?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionStores?: FieldPolicy<any> | FieldReadFunction<any>,
 	extensions?: FieldPolicy<any> | FieldReadFunction<any>,
-	getWebUIUpdateStatus?: FieldPolicy<Reference, Reference, Reference, FieldFunctionOptions<GetWebuiUpdateStatusQueryVariables>> | FieldReadFunction<Reference, Reference, FieldFunctionOptions<GetWebuiUpdateStatusQueryVariables>>,
+	getWebUIUpdateStatus?: FieldPolicy<any> | FieldReadFunction<any>,
 	koSyncStatus?: FieldPolicy<any> | FieldReadFunction<any>,
+	lastSyncStatus?: FieldPolicy<any> | FieldReadFunction<any>,
 	lastUpdateTimestamp?: FieldPolicy<any> | FieldReadFunction<any>,
-	libraryUpdateStatus?: FieldPolicy<Reference, Reference, Reference, FieldFunctionOptions<GetUpdateStatusQueryVariables>> | FieldReadFunction<Reference, Reference, FieldFunctionOptions<GetUpdateStatusQueryVariables>>,
-	manga?: FieldPolicy<Reference, Reference, Reference, FieldFunctionOptions<GetMangaScreenQueryVariables>> | FieldReadFunction<Reference, Reference, FieldFunctionOptions<GetMangaScreenQueryVariables>>,
+	libraryUpdateStatus?: FieldPolicy<any> | FieldReadFunction<any>,
+	manga?: FieldPolicy<any> | FieldReadFunction<any>,
 	mangas?: FieldPolicy<any> | FieldReadFunction<any>,
-	meta?: FieldPolicy<Reference, Reference, Reference, FieldFunctionOptions<GetGlobalMetadataQueryVariables>> | FieldReadFunction<Reference, Reference, FieldFunctionOptions<GetGlobalMetadataQueryVariables>>,
+	meta?: FieldPolicy<any> | FieldReadFunction<any>,
 	metas?: FieldPolicy<any> | FieldReadFunction<any>,
 	restoreStatus?: FieldPolicy<any> | FieldReadFunction<any>,
 	searchTracker?: FieldPolicy<any> | FieldReadFunction<any>,
 	settings?: FieldPolicy<any> | FieldReadFunction<any>,
-	source?: FieldPolicy<Reference, Reference, Reference, FieldFunctionOptions<GetSourceBrowseQueryVariables>> | FieldReadFunction<Reference, Reference, FieldFunctionOptions<GetSourceBrowseQueryVariables>>,
+	source?: FieldPolicy<any> | FieldReadFunction<any>,
 	sources?: FieldPolicy<any> | FieldReadFunction<any>,
 	trackRecord?: FieldPolicy<any> | FieldReadFunction<any>,
 	trackRecords?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -724,6 +831,11 @@ export type RefreshTokenPayloadKeySpecifier = ('accessToken' | 'clientMutationId
 export type RefreshTokenPayloadFieldPolicy = {
 	accessToken?: FieldPolicy<any> | FieldReadFunction<any>,
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type RemoveExtensionStorePayloadKeySpecifier = ('clientMutationId' | 'extensionStore' | RemoveExtensionStorePayloadKeySpecifier)[];
+export type RemoveExtensionStorePayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	extensionStore?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type ReorderChapterDownloadPayloadKeySpecifier = ('clientMutationId' | 'downloadStatus' | ReorderChapterDownloadPayloadKeySpecifier)[];
 export type ReorderChapterDownloadPayloadFieldPolicy = {
@@ -760,20 +872,43 @@ export type SetCategoryMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
 };
+export type SetCategoryMetasPayloadKeySpecifier = ('categories' | 'clientMutationId' | 'metas' | SetCategoryMetasPayloadKeySpecifier)[];
+export type SetCategoryMetasPayloadFieldPolicy = {
+	categories?: FieldPolicy<any> | FieldReadFunction<any>,
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
+};
 export type SetChapterMetaPayloadKeySpecifier = ('clientMutationId' | 'meta' | SetChapterMetaPayloadKeySpecifier)[];
 export type SetChapterMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type SetChapterMetasPayloadKeySpecifier = ('chapters' | 'clientMutationId' | 'metas' | SetChapterMetasPayloadKeySpecifier)[];
+export type SetChapterMetasPayloadFieldPolicy = {
+	chapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type SetGlobalMetaPayloadKeySpecifier = ('clientMutationId' | 'meta' | SetGlobalMetaPayloadKeySpecifier)[];
 export type SetGlobalMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
 };
+export type SetGlobalMetasPayloadKeySpecifier = ('clientMutationId' | 'metas' | SetGlobalMetasPayloadKeySpecifier)[];
+export type SetGlobalMetasPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
+};
 export type SetMangaMetaPayloadKeySpecifier = ('clientMutationId' | 'meta' | SetMangaMetaPayloadKeySpecifier)[];
 export type SetMangaMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type SetMangaMetasPayloadKeySpecifier = ('clientMutationId' | 'mangas' | 'metas' | SetMangaMetasPayloadKeySpecifier)[];
+export type SetMangaMetasPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	mangas?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type SetSettingsPayloadKeySpecifier = ('clientMutationId' | 'settings' | SetSettingsPayloadKeySpecifier)[];
 export type SetSettingsPayloadFieldPolicy = {
@@ -785,7 +920,13 @@ export type SetSourceMetaPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	meta?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type SettingsKeySpecifier = ('authMode' | 'authPassword' | 'authUsername' | 'autoBackupIncludeCategories' | 'autoBackupIncludeChapters' | 'autoBackupIncludeClientData' | 'autoBackupIncludeHistory' | 'autoBackupIncludeManga' | 'autoBackupIncludeServerSettings' | 'autoBackupIncludeTracking' | 'autoDownloadAheadLimit' | 'autoDownloadIgnoreReUploads' | 'autoDownloadNewChapters' | 'autoDownloadNewChaptersLimit' | 'backupInterval' | 'backupPath' | 'backupTTL' | 'backupTime' | 'basicAuthEnabled' | 'basicAuthPassword' | 'basicAuthUsername' | 'databasePassword' | 'databaseType' | 'databaseUrl' | 'databaseUsername' | 'debugLogsEnabled' | 'downloadAsCbz' | 'downloadConversions' | 'downloadsPath' | 'electronPath' | 'excludeCompleted' | 'excludeEntryWithUnreadChapters' | 'excludeNotStarted' | 'excludeUnreadChapters' | 'extensionRepos' | 'flareSolverrAsResponseFallback' | 'flareSolverrEnabled' | 'flareSolverrSessionName' | 'flareSolverrSessionTtl' | 'flareSolverrTimeout' | 'flareSolverrUrl' | 'globalUpdateInterval' | 'gqlDebugLogsEnabled' | 'initialOpenInBrowserEnabled' | 'ip' | 'jwtAudience' | 'jwtRefreshExpiry' | 'jwtTokenExpiry' | 'koreaderSyncChecksumMethod' | 'koreaderSyncDeviceId' | 'koreaderSyncPercentageTolerance' | 'koreaderSyncServerUrl' | 'koreaderSyncStrategy' | 'koreaderSyncStrategyBackward' | 'koreaderSyncStrategyForward' | 'koreaderSyncUserkey' | 'koreaderSyncUsername' | 'localSourcePath' | 'maxLogFileSize' | 'maxLogFiles' | 'maxLogFolderSize' | 'maxSourcesInParallel' | 'opdsCbzMimetype' | 'opdsChapterSortOrder' | 'opdsEnablePageReadProgress' | 'opdsItemsPerPage' | 'opdsMarkAsReadOnDownload' | 'opdsShowOnlyDownloadedChapters' | 'opdsShowOnlyUnreadChapters' | 'opdsUseBinaryFileSizes' | 'port' | 'serveConversions' | 'socksProxyEnabled' | 'socksProxyHost' | 'socksProxyPassword' | 'socksProxyPort' | 'socksProxyUsername' | 'socksProxyVersion' | 'systemTrayEnabled' | 'updateMangas' | 'useHikariConnectionPool' | 'webUIChannel' | 'webUIFlavor' | 'webUIInterface' | 'webUIUpdateCheckInterval' | SettingsKeySpecifier)[];
+export type SetSourceMetasPayloadKeySpecifier = ('clientMutationId' | 'metas' | 'sources' | SetSourceMetasPayloadKeySpecifier)[];
+export type SetSourceMetasPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	metas?: FieldPolicy<any> | FieldReadFunction<any>,
+	sources?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type SettingsKeySpecifier = ('authMode' | 'authPassword' | 'authUsername' | 'autoBackupIncludeCategories' | 'autoBackupIncludeChapters' | 'autoBackupIncludeClientData' | 'autoBackupIncludeHistory' | 'autoBackupIncludeManga' | 'autoBackupIncludeServerSettings' | 'autoBackupIncludeTracking' | 'autoDownloadAheadLimit' | 'autoDownloadIgnoreReUploads' | 'autoDownloadNewChapters' | 'autoDownloadNewChaptersLimit' | 'backupInterval' | 'backupPath' | 'backupTTL' | 'backupTime' | 'basicAuthEnabled' | 'basicAuthPassword' | 'basicAuthUsername' | 'databasePassword' | 'databaseType' | 'databaseUrl' | 'databaseUsername' | 'debugLogsEnabled' | 'downloadAsCbz' | 'downloadConversions' | 'downloadsPath' | 'electronPath' | 'excludeCompleted' | 'excludeEntryWithUnreadChapters' | 'excludeNotStarted' | 'excludeUnreadChapters' | 'extensionRepos' | 'flareSolverrAsResponseFallback' | 'flareSolverrEnabled' | 'flareSolverrSessionName' | 'flareSolverrSessionTtl' | 'flareSolverrTimeout' | 'flareSolverrUrl' | 'globalUpdateInterval' | 'gqlDebugLogsEnabled' | 'initialOpenInBrowserEnabled' | 'ip' | 'jwtAudience' | 'jwtRefreshExpiry' | 'jwtTokenExpiry' | 'kcefEnabled' | 'koreaderSyncChecksumMethod' | 'koreaderSyncDeviceId' | 'koreaderSyncPercentageTolerance' | 'koreaderSyncServerUrl' | 'koreaderSyncStrategy' | 'koreaderSyncStrategyBackward' | 'koreaderSyncStrategyForward' | 'koreaderSyncUserkey' | 'koreaderSyncUsername' | 'localSourcePath' | 'maxLogFileSize' | 'maxLogFiles' | 'maxLogFolderSize' | 'maxSourcesInParallel' | 'opdsCbzMimetype' | 'opdsChapterSortOrder' | 'opdsEnablePageReadProgress' | 'opdsItemsPerPage' | 'opdsMarkAsReadOnDownload' | 'opdsShowOnlyDownloadedChapters' | 'opdsShowOnlyUnreadChapters' | 'opdsSkipChapterMetadataFeed' | 'opdsUseBinaryFileSizes' | 'port' | 'serveConversions' | 'socksProxyEnabled' | 'socksProxyHost' | 'socksProxyPassword' | 'socksProxyPort' | 'socksProxyUsername' | 'socksProxyVersion' | 'syncDataCategories' | 'syncDataChapters' | 'syncDataHistory' | 'syncDataManga' | 'syncDataTracking' | 'syncInterval' | 'syncYomiApiKey' | 'syncYomiEnabled' | 'syncYomiHost' | 'systemTrayEnabled' | 'updateMangas' | 'useHikariConnectionPool' | 'webUIChannel' | 'webUIFlavor' | 'webUIInterface' | 'webUIUpdateCheckInterval' | SettingsKeySpecifier)[];
 export type SettingsFieldPolicy = {
 	authMode?: FieldPolicy<any> | FieldReadFunction<any>,
 	authPassword?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -835,6 +976,7 @@ export type SettingsFieldPolicy = {
 	jwtAudience?: FieldPolicy<any> | FieldReadFunction<any>,
 	jwtRefreshExpiry?: FieldPolicy<any> | FieldReadFunction<any>,
 	jwtTokenExpiry?: FieldPolicy<any> | FieldReadFunction<any>,
+	kcefEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncChecksumMethod?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncDeviceId?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -856,6 +998,7 @@ export type SettingsFieldPolicy = {
 	opdsMarkAsReadOnDownload?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsShowOnlyDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsShowOnlyUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	opdsSkipChapterMetadataFeed?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsUseBinaryFileSizes?: FieldPolicy<any> | FieldReadFunction<any>,
 	port?: FieldPolicy<any> | FieldReadFunction<any>,
 	serveConversions?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -865,6 +1008,15 @@ export type SettingsFieldPolicy = {
 	socksProxyPort?: FieldPolicy<any> | FieldReadFunction<any>,
 	socksProxyUsername?: FieldPolicy<any> | FieldReadFunction<any>,
 	socksProxyVersion?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataCategories?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataChapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataHistory?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataManga?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataTracking?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncInterval?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiApiKey?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiHost?: FieldPolicy<any> | FieldReadFunction<any>,
 	systemTrayEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
 	updateMangas?: FieldPolicy<any> | FieldReadFunction<any>,
 	useHikariConnectionPool?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -901,7 +1053,7 @@ export type SettingsDownloadConversionTypeFieldPolicy = {
 	mimeType?: FieldPolicy<any> | FieldReadFunction<any>,
 	target?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type SettingsTypeKeySpecifier = ('authMode' | 'authPassword' | 'authUsername' | 'autoBackupIncludeCategories' | 'autoBackupIncludeChapters' | 'autoBackupIncludeClientData' | 'autoBackupIncludeHistory' | 'autoBackupIncludeManga' | 'autoBackupIncludeServerSettings' | 'autoBackupIncludeTracking' | 'autoDownloadAheadLimit' | 'autoDownloadIgnoreReUploads' | 'autoDownloadNewChapters' | 'autoDownloadNewChaptersLimit' | 'backupInterval' | 'backupPath' | 'backupTTL' | 'backupTime' | 'basicAuthEnabled' | 'basicAuthPassword' | 'basicAuthUsername' | 'databasePassword' | 'databaseType' | 'databaseUrl' | 'databaseUsername' | 'debugLogsEnabled' | 'downloadAsCbz' | 'downloadConversions' | 'downloadsPath' | 'electronPath' | 'excludeCompleted' | 'excludeEntryWithUnreadChapters' | 'excludeNotStarted' | 'excludeUnreadChapters' | 'extensionRepos' | 'flareSolverrAsResponseFallback' | 'flareSolverrEnabled' | 'flareSolverrSessionName' | 'flareSolverrSessionTtl' | 'flareSolverrTimeout' | 'flareSolverrUrl' | 'globalUpdateInterval' | 'gqlDebugLogsEnabled' | 'initialOpenInBrowserEnabled' | 'ip' | 'jwtAudience' | 'jwtRefreshExpiry' | 'jwtTokenExpiry' | 'koreaderSyncChecksumMethod' | 'koreaderSyncDeviceId' | 'koreaderSyncPercentageTolerance' | 'koreaderSyncServerUrl' | 'koreaderSyncStrategy' | 'koreaderSyncStrategyBackward' | 'koreaderSyncStrategyForward' | 'koreaderSyncUserkey' | 'koreaderSyncUsername' | 'localSourcePath' | 'maxLogFileSize' | 'maxLogFiles' | 'maxLogFolderSize' | 'maxSourcesInParallel' | 'opdsCbzMimetype' | 'opdsChapterSortOrder' | 'opdsEnablePageReadProgress' | 'opdsItemsPerPage' | 'opdsMarkAsReadOnDownload' | 'opdsShowOnlyDownloadedChapters' | 'opdsShowOnlyUnreadChapters' | 'opdsUseBinaryFileSizes' | 'port' | 'serveConversions' | 'socksProxyEnabled' | 'socksProxyHost' | 'socksProxyPassword' | 'socksProxyPort' | 'socksProxyUsername' | 'socksProxyVersion' | 'systemTrayEnabled' | 'updateMangas' | 'useHikariConnectionPool' | 'webUIChannel' | 'webUIFlavor' | 'webUIInterface' | 'webUIUpdateCheckInterval' | SettingsTypeKeySpecifier)[];
+export type SettingsTypeKeySpecifier = ('authMode' | 'authPassword' | 'authUsername' | 'autoBackupIncludeCategories' | 'autoBackupIncludeChapters' | 'autoBackupIncludeClientData' | 'autoBackupIncludeHistory' | 'autoBackupIncludeManga' | 'autoBackupIncludeServerSettings' | 'autoBackupIncludeTracking' | 'autoDownloadAheadLimit' | 'autoDownloadIgnoreReUploads' | 'autoDownloadNewChapters' | 'autoDownloadNewChaptersLimit' | 'backupInterval' | 'backupPath' | 'backupTTL' | 'backupTime' | 'basicAuthEnabled' | 'basicAuthPassword' | 'basicAuthUsername' | 'databasePassword' | 'databaseType' | 'databaseUrl' | 'databaseUsername' | 'debugLogsEnabled' | 'downloadAsCbz' | 'downloadConversions' | 'downloadsPath' | 'electronPath' | 'excludeCompleted' | 'excludeEntryWithUnreadChapters' | 'excludeNotStarted' | 'excludeUnreadChapters' | 'extensionRepos' | 'flareSolverrAsResponseFallback' | 'flareSolverrEnabled' | 'flareSolverrSessionName' | 'flareSolverrSessionTtl' | 'flareSolverrTimeout' | 'flareSolverrUrl' | 'globalUpdateInterval' | 'gqlDebugLogsEnabled' | 'initialOpenInBrowserEnabled' | 'ip' | 'jwtAudience' | 'jwtRefreshExpiry' | 'jwtTokenExpiry' | 'kcefEnabled' | 'koreaderSyncChecksumMethod' | 'koreaderSyncDeviceId' | 'koreaderSyncPercentageTolerance' | 'koreaderSyncServerUrl' | 'koreaderSyncStrategy' | 'koreaderSyncStrategyBackward' | 'koreaderSyncStrategyForward' | 'koreaderSyncUserkey' | 'koreaderSyncUsername' | 'localSourcePath' | 'maxLogFileSize' | 'maxLogFiles' | 'maxLogFolderSize' | 'maxSourcesInParallel' | 'opdsCbzMimetype' | 'opdsChapterSortOrder' | 'opdsEnablePageReadProgress' | 'opdsItemsPerPage' | 'opdsMarkAsReadOnDownload' | 'opdsShowOnlyDownloadedChapters' | 'opdsShowOnlyUnreadChapters' | 'opdsSkipChapterMetadataFeed' | 'opdsUseBinaryFileSizes' | 'port' | 'serveConversions' | 'socksProxyEnabled' | 'socksProxyHost' | 'socksProxyPassword' | 'socksProxyPort' | 'socksProxyUsername' | 'socksProxyVersion' | 'syncDataCategories' | 'syncDataChapters' | 'syncDataHistory' | 'syncDataManga' | 'syncDataTracking' | 'syncInterval' | 'syncYomiApiKey' | 'syncYomiEnabled' | 'syncYomiHost' | 'systemTrayEnabled' | 'updateMangas' | 'useHikariConnectionPool' | 'webUIChannel' | 'webUIFlavor' | 'webUIInterface' | 'webUIUpdateCheckInterval' | SettingsTypeKeySpecifier)[];
 export type SettingsTypeFieldPolicy = {
 	authMode?: FieldPolicy<any> | FieldReadFunction<any>,
 	authPassword?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -951,6 +1103,7 @@ export type SettingsTypeFieldPolicy = {
 	jwtAudience?: FieldPolicy<any> | FieldReadFunction<any>,
 	jwtRefreshExpiry?: FieldPolicy<any> | FieldReadFunction<any>,
 	jwtTokenExpiry?: FieldPolicy<any> | FieldReadFunction<any>,
+	kcefEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncChecksumMethod?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncDeviceId?: FieldPolicy<any> | FieldReadFunction<any>,
 	koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -972,6 +1125,7 @@ export type SettingsTypeFieldPolicy = {
 	opdsMarkAsReadOnDownload?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsShowOnlyDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsShowOnlyUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	opdsSkipChapterMetadataFeed?: FieldPolicy<any> | FieldReadFunction<any>,
 	opdsUseBinaryFileSizes?: FieldPolicy<any> | FieldReadFunction<any>,
 	port?: FieldPolicy<any> | FieldReadFunction<any>,
 	serveConversions?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -981,6 +1135,15 @@ export type SettingsTypeFieldPolicy = {
 	socksProxyPort?: FieldPolicy<any> | FieldReadFunction<any>,
 	socksProxyUsername?: FieldPolicy<any> | FieldReadFunction<any>,
 	socksProxyVersion?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataCategories?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataChapters?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataHistory?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataManga?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncDataTracking?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncInterval?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiApiKey?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncYomiHost?: FieldPolicy<any> | FieldReadFunction<any>,
 	systemTrayEnabled?: FieldPolicy<any> | FieldReadFunction<any>,
 	updateMangas?: FieldPolicy<any> | FieldReadFunction<any>,
 	useHikariConnectionPool?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -1019,12 +1182,14 @@ export type SourceNodeListFieldPolicy = {
 	pageInfo?: FieldPolicy<any> | FieldReadFunction<any>,
 	totalCount?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type SourceTypeKeySpecifier = ('baseUrl' | 'displayName' | 'extension' | 'filters' | 'iconUrl' | 'id' | 'isConfigurable' | 'isNsfw' | 'lang' | 'manga' | 'meta' | 'name' | 'preferences' | 'supportsLatest' | SourceTypeKeySpecifier)[];
+export type SourceTypeKeySpecifier = ('baseUrl' | 'contentWarning' | 'displayName' | 'extension' | 'filters' | 'homeUrl' | 'iconUrl' | 'id' | 'isConfigurable' | 'isNsfw' | 'lang' | 'manga' | 'meta' | 'name' | 'preferences' | 'supportsLatest' | SourceTypeKeySpecifier)[];
 export type SourceTypeFieldPolicy = {
 	baseUrl?: FieldPolicy<any> | FieldReadFunction<any>,
+	contentWarning?: FieldPolicy<any> | FieldReadFunction<any>,
 	displayName?: FieldPolicy<any> | FieldReadFunction<any>,
 	extension?: FieldPolicy<any> | FieldReadFunction<any>,
 	filters?: FieldPolicy<any> | FieldReadFunction<any>,
+	homeUrl?: FieldPolicy<any> | FieldReadFunction<any>,
 	iconUrl?: FieldPolicy<any> | FieldReadFunction<any>,
 	id?: FieldPolicy<any> | FieldReadFunction<any>,
 	isConfigurable?: FieldPolicy<any> | FieldReadFunction<any>,
@@ -1041,16 +1206,22 @@ export type StartDownloaderPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	downloadStatus?: FieldPolicy<any> | FieldReadFunction<any>
 };
+export type StartSyncPayloadKeySpecifier = ('clientMutationId' | 'result' | StartSyncPayloadKeySpecifier)[];
+export type StartSyncPayloadFieldPolicy = {
+	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
+	result?: FieldPolicy<any> | FieldReadFunction<any>
+};
 export type StopDownloaderPayloadKeySpecifier = ('clientMutationId' | 'downloadStatus' | StopDownloaderPayloadKeySpecifier)[];
 export type StopDownloaderPayloadFieldPolicy = {
 	clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>,
 	downloadStatus?: FieldPolicy<any> | FieldReadFunction<any>
 };
-export type SubscriptionKeySpecifier = ('downloadChanged' | 'downloadStatusChanged' | 'libraryUpdateStatusChanged' | 'updateStatusChanged' | 'webUIUpdateStatusChange' | SubscriptionKeySpecifier)[];
+export type SubscriptionKeySpecifier = ('downloadChanged' | 'downloadStatusChanged' | 'libraryUpdateStatusChanged' | 'syncStatusChanged' | 'updateStatusChanged' | 'webUIUpdateStatusChange' | SubscriptionKeySpecifier)[];
 export type SubscriptionFieldPolicy = {
 	downloadChanged?: FieldPolicy<any> | FieldReadFunction<any>,
 	downloadStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>,
 	libraryUpdateStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>,
+	syncStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>,
 	updateStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>,
 	webUIUpdateStatusChange?: FieldPolicy<any> | FieldReadFunction<any>
 };
@@ -1068,6 +1239,14 @@ export type SyncConflictInfoTypeKeySpecifier = ('deviceName' | 'remotePage' | Sy
 export type SyncConflictInfoTypeFieldPolicy = {
 	deviceName?: FieldPolicy<any> | FieldReadFunction<any>,
 	remotePage?: FieldPolicy<any> | FieldReadFunction<any>
+};
+export type SyncStatusKeySpecifier = ('backupRestoreId' | 'endDate' | 'errorMessage' | 'startDate' | 'state' | SyncStatusKeySpecifier)[];
+export type SyncStatusFieldPolicy = {
+	backupRestoreId?: FieldPolicy<any> | FieldReadFunction<any>,
+	endDate?: FieldPolicy<any> | FieldReadFunction<any>,
+	errorMessage?: FieldPolicy<any> | FieldReadFunction<any>,
+	startDate?: FieldPolicy<any> | FieldReadFunction<any>,
+	state?: FieldPolicy<any> | FieldReadFunction<any>
 };
 export type TextFilterKeySpecifier = ('default' | 'name' | TextFilterKeySpecifier)[];
 export type TextFilterFieldPolicy = {
@@ -1341,6 +1520,10 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | AboutWebUIKeySpecifier | (() => undefined | AboutWebUIKeySpecifier),
 		fields?: AboutWebUIFieldPolicy,
 	},
+	AddExtensionStorePayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | AddExtensionStorePayloadKeySpecifier | (() => undefined | AddExtensionStorePayloadKeySpecifier),
+		fields?: AddExtensionStorePayloadFieldPolicy,
+	},
 	BackupRestoreStatus?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | BackupRestoreStatusKeySpecifier | (() => undefined | BackupRestoreStatusKeySpecifier),
 		fields?: BackupRestoreStatusFieldPolicy,
@@ -1348,6 +1531,10 @@ export type StrictTypedTypePolicies = {
 	BindTrackPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | BindTrackPayloadKeySpecifier | (() => undefined | BindTrackPayloadKeySpecifier),
 		fields?: BindTrackPayloadFieldPolicy,
+	},
+	BindTrackRecordPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | BindTrackRecordPayloadKeySpecifier | (() => undefined | BindTrackRecordPayloadKeySpecifier),
+		fields?: BindTrackRecordPayloadFieldPolicy,
 	},
 	CategoryEdge?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | CategoryEdgeKeySpecifier | (() => undefined | CategoryEdgeKeySpecifier),
@@ -1417,6 +1604,10 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | DeleteCategoryMetaPayloadKeySpecifier | (() => undefined | DeleteCategoryMetaPayloadKeySpecifier),
 		fields?: DeleteCategoryMetaPayloadFieldPolicy,
 	},
+	DeleteCategoryMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | DeleteCategoryMetasPayloadKeySpecifier | (() => undefined | DeleteCategoryMetasPayloadKeySpecifier),
+		fields?: DeleteCategoryMetasPayloadFieldPolicy,
+	},
 	DeleteCategoryPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | DeleteCategoryPayloadKeySpecifier | (() => undefined | DeleteCategoryPayloadKeySpecifier),
 		fields?: DeleteCategoryPayloadFieldPolicy,
@@ -1424,6 +1615,10 @@ export type StrictTypedTypePolicies = {
 	DeleteChapterMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | DeleteChapterMetaPayloadKeySpecifier | (() => undefined | DeleteChapterMetaPayloadKeySpecifier),
 		fields?: DeleteChapterMetaPayloadFieldPolicy,
+	},
+	DeleteChapterMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | DeleteChapterMetasPayloadKeySpecifier | (() => undefined | DeleteChapterMetasPayloadKeySpecifier),
+		fields?: DeleteChapterMetasPayloadFieldPolicy,
 	},
 	DeleteDownloadedChapterPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | DeleteDownloadedChapterPayloadKeySpecifier | (() => undefined | DeleteDownloadedChapterPayloadKeySpecifier),
@@ -1437,13 +1632,25 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | DeleteGlobalMetaPayloadKeySpecifier | (() => undefined | DeleteGlobalMetaPayloadKeySpecifier),
 		fields?: DeleteGlobalMetaPayloadFieldPolicy,
 	},
+	DeleteGlobalMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | DeleteGlobalMetasPayloadKeySpecifier | (() => undefined | DeleteGlobalMetasPayloadKeySpecifier),
+		fields?: DeleteGlobalMetasPayloadFieldPolicy,
+	},
 	DeleteMangaMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | DeleteMangaMetaPayloadKeySpecifier | (() => undefined | DeleteMangaMetaPayloadKeySpecifier),
 		fields?: DeleteMangaMetaPayloadFieldPolicy,
 	},
+	DeleteMangaMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | DeleteMangaMetasPayloadKeySpecifier | (() => undefined | DeleteMangaMetasPayloadKeySpecifier),
+		fields?: DeleteMangaMetasPayloadFieldPolicy,
+	},
 	DeleteSourceMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | DeleteSourceMetaPayloadKeySpecifier | (() => undefined | DeleteSourceMetaPayloadKeySpecifier),
 		fields?: DeleteSourceMetaPayloadFieldPolicy,
+	},
+	DeleteSourceMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | DeleteSourceMetasPayloadKeySpecifier | (() => undefined | DeleteSourceMetasPayloadKeySpecifier),
+		fields?: DeleteSourceMetasPayloadFieldPolicy,
 	},
 	DequeueChapterDownloadPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | DequeueChapterDownloadPayloadKeySpecifier | (() => undefined | DequeueChapterDownloadPayloadKeySpecifier),
@@ -1501,6 +1708,18 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | ExtensionNodeListKeySpecifier | (() => undefined | ExtensionNodeListKeySpecifier),
 		fields?: ExtensionNodeListFieldPolicy,
 	},
+	ExtensionStoreEdge?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | ExtensionStoreEdgeKeySpecifier | (() => undefined | ExtensionStoreEdgeKeySpecifier),
+		fields?: ExtensionStoreEdgeFieldPolicy,
+	},
+	ExtensionStoreNodeList?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | ExtensionStoreNodeListKeySpecifier | (() => undefined | ExtensionStoreNodeListKeySpecifier),
+		fields?: ExtensionStoreNodeListFieldPolicy,
+	},
+	ExtensionStoreType?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | ExtensionStoreTypeKeySpecifier | (() => undefined | ExtensionStoreTypeKeySpecifier),
+		fields?: ExtensionStoreTypeFieldPolicy,
+	},
 	ExtensionType?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | ExtensionTypeKeySpecifier | (() => undefined | ExtensionTypeKeySpecifier),
 		fields?: ExtensionTypeFieldPolicy,
@@ -1516,6 +1735,10 @@ export type StrictTypedTypePolicies = {
 	FetchExtensionsPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | FetchExtensionsPayloadKeySpecifier | (() => undefined | FetchExtensionsPayloadKeySpecifier),
 		fields?: FetchExtensionsPayloadFieldPolicy,
+	},
+	FetchMangaAndChaptersPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | FetchMangaAndChaptersPayloadKeySpecifier | (() => undefined | FetchMangaAndChaptersPayloadKeySpecifier),
+		fields?: FetchMangaAndChaptersPayloadFieldPolicy,
 	},
 	FetchMangaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | FetchMangaPayloadKeySpecifier | (() => undefined | FetchMangaPayloadKeySpecifier),
@@ -1653,6 +1876,10 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | RefreshTokenPayloadKeySpecifier | (() => undefined | RefreshTokenPayloadKeySpecifier),
 		fields?: RefreshTokenPayloadFieldPolicy,
 	},
+	RemoveExtensionStorePayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | RemoveExtensionStorePayloadKeySpecifier | (() => undefined | RemoveExtensionStorePayloadKeySpecifier),
+		fields?: RemoveExtensionStorePayloadFieldPolicy,
+	},
 	ReorderChapterDownloadPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | ReorderChapterDownloadPayloadKeySpecifier | (() => undefined | ReorderChapterDownloadPayloadKeySpecifier),
 		fields?: ReorderChapterDownloadPayloadFieldPolicy,
@@ -1681,17 +1908,33 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | SetCategoryMetaPayloadKeySpecifier | (() => undefined | SetCategoryMetaPayloadKeySpecifier),
 		fields?: SetCategoryMetaPayloadFieldPolicy,
 	},
+	SetCategoryMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | SetCategoryMetasPayloadKeySpecifier | (() => undefined | SetCategoryMetasPayloadKeySpecifier),
+		fields?: SetCategoryMetasPayloadFieldPolicy,
+	},
 	SetChapterMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SetChapterMetaPayloadKeySpecifier | (() => undefined | SetChapterMetaPayloadKeySpecifier),
 		fields?: SetChapterMetaPayloadFieldPolicy,
+	},
+	SetChapterMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | SetChapterMetasPayloadKeySpecifier | (() => undefined | SetChapterMetasPayloadKeySpecifier),
+		fields?: SetChapterMetasPayloadFieldPolicy,
 	},
 	SetGlobalMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SetGlobalMetaPayloadKeySpecifier | (() => undefined | SetGlobalMetaPayloadKeySpecifier),
 		fields?: SetGlobalMetaPayloadFieldPolicy,
 	},
+	SetGlobalMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | SetGlobalMetasPayloadKeySpecifier | (() => undefined | SetGlobalMetasPayloadKeySpecifier),
+		fields?: SetGlobalMetasPayloadFieldPolicy,
+	},
 	SetMangaMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SetMangaMetaPayloadKeySpecifier | (() => undefined | SetMangaMetaPayloadKeySpecifier),
 		fields?: SetMangaMetaPayloadFieldPolicy,
+	},
+	SetMangaMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | SetMangaMetasPayloadKeySpecifier | (() => undefined | SetMangaMetasPayloadKeySpecifier),
+		fields?: SetMangaMetasPayloadFieldPolicy,
 	},
 	SetSettingsPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SetSettingsPayloadKeySpecifier | (() => undefined | SetSettingsPayloadKeySpecifier),
@@ -1700,6 +1943,10 @@ export type StrictTypedTypePolicies = {
 	SetSourceMetaPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SetSourceMetaPayloadKeySpecifier | (() => undefined | SetSourceMetaPayloadKeySpecifier),
 		fields?: SetSourceMetaPayloadFieldPolicy,
+	},
+	SetSourceMetasPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | SetSourceMetasPayloadKeySpecifier | (() => undefined | SetSourceMetasPayloadKeySpecifier),
+		fields?: SetSourceMetasPayloadFieldPolicy,
 	},
 	Settings?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SettingsKeySpecifier | (() => undefined | SettingsKeySpecifier),
@@ -1753,6 +2000,10 @@ export type StrictTypedTypePolicies = {
 		keyFields?: false | StartDownloaderPayloadKeySpecifier | (() => undefined | StartDownloaderPayloadKeySpecifier),
 		fields?: StartDownloaderPayloadFieldPolicy,
 	},
+	StartSyncPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | StartSyncPayloadKeySpecifier | (() => undefined | StartSyncPayloadKeySpecifier),
+		fields?: StartSyncPayloadFieldPolicy,
+	},
 	StopDownloaderPayload?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | StopDownloaderPayloadKeySpecifier | (() => undefined | StopDownloaderPayloadKeySpecifier),
 		fields?: StopDownloaderPayloadFieldPolicy,
@@ -1768,6 +2019,10 @@ export type StrictTypedTypePolicies = {
 	SyncConflictInfoType?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | SyncConflictInfoTypeKeySpecifier | (() => undefined | SyncConflictInfoTypeKeySpecifier),
 		fields?: SyncConflictInfoTypeFieldPolicy,
+	},
+	SyncStatus?: Omit<TypePolicy, "fields" | "keyFields"> & {
+		keyFields?: false | SyncStatusKeySpecifier | (() => undefined | SyncStatusKeySpecifier),
+		fields?: SyncStatusFieldPolicy,
 	},
 	TextFilter?: Omit<TypePolicy, "fields" | "keyFields"> & {
 		keyFields?: false | TextFilterKeySpecifier | (() => undefined | TextFilterKeySpecifier),

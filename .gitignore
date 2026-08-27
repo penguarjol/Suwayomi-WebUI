@@ -8,3 +8,5 @@ build/*
 dev-dist/*
 
 src/lib/graphql/schema.json
+# Local Supabase/API config; never commit (was tracked until Aug 2026).
+.env.local
